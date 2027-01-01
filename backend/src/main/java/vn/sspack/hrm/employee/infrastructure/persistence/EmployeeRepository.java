@@ -40,4 +40,12 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
             WHERE company_id = :companyId AND employee_code ~ ('^' || :prefix || '[0-9]{1,15}$')
             """, nativeQuery = true)
     long maxNumericCode(@Param("companyId") Long companyId, @Param("prefix") String prefix);
+
+    /** Hồ sơ của quản lý trực tiếp ({@code manager_id}); rỗng nếu chưa khai báo. */
+    @Query(value = """
+            SELECT m.* FROM hrm.employees e
+            JOIN hrm.employees m ON m.id = e.manager_id AND m.company_id = e.company_id
+            WHERE e.company_id = :companyId AND e.id = :employeeId
+            """, nativeQuery = true)
+    Optional<Employee> findManagerOf(@Param("companyId") Long companyId, @Param("employeeId") Long employeeId);
 }
