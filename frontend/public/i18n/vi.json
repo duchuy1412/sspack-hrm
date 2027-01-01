@@ -1139,6 +1139,73 @@
     "retry": "Thử lại"
   },
   "dashboard": {
-    "title": "Dashboard"
+    "title": "Tổng quan nhân sự",
+    "subtitle": "Số liệu đến ngày {{date}}, trong phạm vi dữ liệu bạn được xem.",
+    "loading": "Đang tải số liệu…",
+    "retry": "Thử lại",
+    "empty": "Chưa có nhân viên nào trong phạm vi dữ liệu bạn được xem.",
+    "noRate": "Chưa đủ số liệu",
+    "unresolved": "{{count}} hồ sơ đã nghỉ việc nhưng ngày nghỉ bị thiếu hoặc không hợp lệ nên không được tính vào số liệu theo tháng.",
+    "tiles": {
+      "headcount": "Tổng nhân viên",
+      "hires": "Tuyển mới trong tháng",
+      "leavers": "Nghỉ việc trong tháng",
+      "turnoverRate": "Tỷ lệ nghỉ việc trong tháng",
+      "previous": "Tháng trước: {{value}}"
+    },
+    "trend": {
+      "title": "Xu hướng 12 tháng",
+      "headcount": "Số nhân viên cuối tháng",
+      "hires": "Tuyển mới",
+      "leavers": "Nghỉ việc",
+      "turnoverRate": "Tỷ lệ nghỉ việc (%)",
+      "table": "Xem bảng số liệu",
+      "month": "Tháng"
+    },
+    "notes": {
+      "headcount": "Số nhân viên cuối tháng: người đã vào làm và chưa nghỉ tính đến cuối tháng, tháng hiện tại tính đến hôm nay. Từ ngày nghỉ, nhân viên không còn được tính.",
+      "turnoverRate": "Tỷ lệ nghỉ việc = số người nghỉ trong tháng / trung bình số nhân viên đầu kỳ và cuối kỳ × 100.",
+      "department": "Số liệu các tháng trước xét theo phòng ban hiện tại của nhân viên, chưa phản ánh điều chuyển."
+    },
+    "structure": {
+      "title": "Cơ cấu {{count}} nhân viên hiện tại",
+      "empty": "Hiện không có nhân viên nào đang làm việc.",
+      "group": "Nhóm",
+      "employees": "Số nhân viên",
+      "share": "Tỷ trọng",
+      "department": "Phòng ban",
+      "gender": "Giới tính",
+      "age": "Độ tuổi",
+      "tenure": "Thâm niên",
+      "contractType": "Loại hợp đồng"
+    },
+    "groups": {
+      "unknown": "Chưa có thông tin",
+      "gender": {
+        "MALE": "Nam",
+        "FEMALE": "Nữ",
+        "OTHER": "Khác"
+      },
+      "age": {
+        "UNDER_25": "Dưới 25 tuổi",
+        "FROM_25_TO_34": "25–34 tuổi",
+        "FROM_35_TO_44": "35–44 tuổi",
+        "FROM_45_TO_54": "45–54 tuổi",
+        "FROM_55": "Từ 55 tuổi"
+      },
+      "tenure": {
+        "UNDER_1_YEAR": "Dưới 1 năm",
+        "FROM_1_TO_3_YEARS": "Từ 1 đến dưới 3 năm",
+        "FROM_3_TO_5_YEARS": "Từ 3 đến dưới 5 năm",
+        "FROM_5_TO_10_YEARS": "Từ 5 đến dưới 10 năm",
+        "FROM_10_YEARS": "Từ 10 năm"
+      },
+      "contractType": {
+        "PROBATION": "Thử việc",
+        "FIXED_TERM": "Xác định thời hạn",
+        "INDEFINITE": "Không xác định thời hạn",
+        "UNKNOWN": "Chưa có hợp đồng hiệu lực"
+      }
+    }
   }
 }

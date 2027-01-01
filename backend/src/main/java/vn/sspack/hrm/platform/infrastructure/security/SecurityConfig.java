@@ -91,6 +91,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/employees", "/api/v1/employees/**").hasAuthority("employee:manage")
                         // Hợp đồng của chính mình xem qua /employees/{id}/contracts; còn lại chỉ nhân sự
                         .requestMatchers("/api/v1/contracts", "/api/v1/contracts/**").hasAuthority("employee:manage")
+                        .requestMatchers("/api/v1/dashboard/**").hasAuthority("dashboard:read")
                         .requestMatchers(HttpMethod.GET, "/api/v1/leave-types", "/api/v1/holidays")
                         .hasAnyAuthority("leave:read", "leave:request", "leave:configure")
                         .requestMatchers("/api/v1/leave-types", "/api/v1/leave-types/**", "/api/v1/holidays",

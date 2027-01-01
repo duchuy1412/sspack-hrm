@@ -1139,6 +1139,73 @@
     "retry": "Try again"
   },
   "dashboard": {
-    "title": "Dashboard"
+    "title": "Workforce overview",
+    "subtitle": "Figures as of {{date}}, within the data you are allowed to see.",
+    "loading": "Loading figures…",
+    "retry": "Try again",
+    "empty": "There are no employees within the data you are allowed to see.",
+    "noRate": "Not enough data",
+    "unresolved": "{{count}} former employee records have a missing or invalid leaving date and are not included in the monthly figures.",
+    "tiles": {
+      "headcount": "Total employees",
+      "hires": "Hires this month",
+      "leavers": "Leavers this month",
+      "turnoverRate": "Turnover rate this month",
+      "previous": "Last month: {{value}}"
+    },
+    "trend": {
+      "title": "12-month trend",
+      "headcount": "Employees at month end",
+      "hires": "Hires",
+      "leavers": "Leavers",
+      "turnoverRate": "Turnover rate (%)",
+      "table": "Show data table",
+      "month": "Month"
+    },
+    "notes": {
+      "headcount": "Employees at month end: people who have started and not left by the end of the month; the current month is counted up to today. Employees are no longer counted from their leaving date.",
+      "turnoverRate": "Turnover rate = leavers in the month / average of opening and closing headcount × 100.",
+      "department": "Past months use each employee's current department and do not reflect transfers."
+    },
+    "structure": {
+      "title": "Breakdown of {{count}} current employees",
+      "empty": "There are no current employees.",
+      "group": "Group",
+      "employees": "Employees",
+      "share": "Share",
+      "department": "Department",
+      "gender": "Gender",
+      "age": "Age",
+      "tenure": "Length of service",
+      "contractType": "Contract type"
+    },
+    "groups": {
+      "unknown": "Not provided",
+      "gender": {
+        "MALE": "Male",
+        "FEMALE": "Female",
+        "OTHER": "Other"
+      },
+      "age": {
+        "UNDER_25": "Under 25",
+        "FROM_25_TO_34": "25–34",
+        "FROM_35_TO_44": "35–44",
+        "FROM_45_TO_54": "45–54",
+        "FROM_55": "55 and over"
+      },
+      "tenure": {
+        "UNDER_1_YEAR": "Under 1 year",
+        "FROM_1_TO_3_YEARS": "1 to under 3 years",
+        "FROM_3_TO_5_YEARS": "3 to under 5 years",
+        "FROM_5_TO_10_YEARS": "5 to under 10 years",
+        "FROM_10_YEARS": "10 years or more"
+      },
+      "contractType": {
+        "PROBATION": "Probation",
+        "FIXED_TERM": "Fixed term",
+        "INDEFINITE": "Indefinite",
+        "UNKNOWN": "No active contract"
+      }
+    }
   }
 }
