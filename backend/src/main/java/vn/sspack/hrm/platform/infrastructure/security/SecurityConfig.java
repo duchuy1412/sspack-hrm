@@ -87,6 +87,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/employees", "/api/v1/employees/**")
                         .hasAuthority("employee:read")
                         .requestMatchers("/api/v1/employees", "/api/v1/employees/**").hasAuthority("employee:manage")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/leave-types", "/api/v1/holidays")
+                        .hasAnyAuthority("leave:read", "leave:request", "leave:configure")
+                        .requestMatchers("/api/v1/leave-types", "/api/v1/leave-types/**", "/api/v1/holidays",
+                                "/api/v1/holidays/**").hasAuthority("leave:configure")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/leave-balances/me").hasAuthority("leave:request")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/leave-balances").hasAuthority("leave:read")
+                        .requestMatchers("/api/v1/leave-balances/**").hasAuthority("leave:configure")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(SecurityConfig::toAuthentication))
