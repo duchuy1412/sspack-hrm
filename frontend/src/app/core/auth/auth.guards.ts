@@ -18,9 +18,16 @@ export const guestGuard: CanActivateFn = () => {
   return auth.isAuthenticated() ? inject(Router).createUrlTree(['/']) : true;
 };
 
-/** Chỉ chấp nhận đường dẫn nội bộ để tránh chuyển hướng ra trang ngoài (open redirect). */
+/**
+ * Chỉ chấp nhận đường dẫn nội bộ để tránh chuyển hướng ra trang ngoài (open redirect). Bỏ qua /forbidden: mở trang
+ * gốc khi chưa đăng nhập thì chưa có quyền nào nên trang đích bị tính thành /forbidden, phải tính lại sau đăng nhập.
+ */
 export function safeReturnUrl(value: string | null | undefined): string {
-  return value && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/login')
+  return value &&
+    value.startsWith('/') &&
+    !value.startsWith('//') &&
+    !value.startsWith('/login') &&
+    !value.startsWith('/forbidden')
     ? value
     : '/';
 }

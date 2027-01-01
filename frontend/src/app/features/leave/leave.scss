@@ -9,8 +9,21 @@
 }
 
 .intro {
-  flex: 1 1 320px;
   margin: 0;
+}
+
+// Chỉ co giãn khi nằm trong hàng ngang; ở cột dọc flex-basis sẽ thành chiều cao
+.toolbar .intro {
+  flex: 1 1 320px;
+}
+
+// Tiêu đề cột được xuống dòng, còn giá trị thì không, để cột trạng thái và thao tác không bị đẩy khuất
+.table-wrap th {
+  white-space: normal;
+}
+
+.table-wrap td.num {
+  white-space: nowrap;
 }
 
 .check {
@@ -47,7 +60,7 @@ td.date {
 }
 
 td.name {
-  min-width: 180px;
+  min-width: 128px;
 
   .muted {
     display: block;
