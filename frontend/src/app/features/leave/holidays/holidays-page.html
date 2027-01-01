@@ -1,0 +1,136 @@
+<div class="toolbar">
+  <div class="field year">
+    <label class="field-label" for="holiday-year">{{ 'leave.year' | transloco }}</label>
+    <select id="holiday-year" (change)="selectYear($any($event.target).value)">
+      @for (y of years; track y) {
+        <option [value]="y" [selected]="y === year()">{{ y }}</option>
+      }
+    </select>
+  </div>
+  <button type="button" class="btn push" [disabled]="busy()" (click)="copy()">
+    {{ 'leave.holidays.copy' | transloco: { previous: year() - 1 } }}
+  </button>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">
+    {{ 'leave.holidays.add' | transloco }}
+  </button>
+</div>
+<p class="muted intro">{{ 'leave.holidays.intro' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="notice" role="status">{{ message }}</p>
+}
+
+<section class="card table-wrap" [attr.aria-busy]="loading() || busy()">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'leave.holidays.columns.date' | transloco }}</th>
+        <th scope="col">{{ 'leave.holidays.columns.weekday' | transloco }}</th>
+        <th scope="col">{{ 'leave.holidays.columns.name' | transloco }}</th>
+        <th scope="col">{{ 'leave.holidays.columns.kind' | transloco }}</th>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'leave.holidays.columns.actions' | transloco }}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (h of holidays(); track h.id) {
+        <tr [attr.data-id]="h.id">
+          <td class="date">{{ formatDate(h.date) }}</td>
+          <td>{{ weekday(h.date) }}</td>
+          <td class="name">{{ h.name }}</td>
+          <td>
+            <span class="chip" [class.chip-brand]="h.fixedSolar">
+              {{ (h.fixedSolar ? 'leave.holidays.fixed' : 'leave.holidays.yearly') | transloco }}
+            </span>
+          </td>
+          <td>
+            <div class="actions">
+              <button type="button" class="link-button" (click)="openEdit(h)">
+                {{ 'leave.edit' | transloco }}
+                <span class="visually-hidden">{{ h.name }}</span>
+              </button>
+              <button type="button" class="link-button danger" (click)="remove(h)">
+                {{ 'leave.delete' | transloco }}
+                <span class="visually-hidden">{{ h.name }}</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="muted">
+            {{ (loading() ? 'admin.loading' : 'leave.holidays.empty') | transloco }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<dialog
+  #editDialog
+  class="dialog card"
+  aria-labelledby="holiday-edit-title"
+  (cancel)="closeDialog()"
+>
+  @if (editing(); as current) {
+    <form class="dialog-body" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2 id="holiday-edit-title" class="heading">
+        {{
+          (current === 'new' ? 'leave.holidays.createTitle' : 'leave.holidays.editTitle')
+            | transloco
+        }}
+      </h2>
+      <div class="field">
+        <label class="field-label" for="holiday-date">{{
+          'leave.holidays.fields.date' | transloco
+        }}</label>
+        <input
+          id="holiday-date"
+          type="date"
+          formControlName="date"
+          [attr.aria-invalid]="fieldError('date') ? true : null"
+        />
+        @if (fieldError('date'); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </div>
+      <div class="field">
+        <label class="field-label" for="holiday-name">{{
+          'leave.holidays.fields.name' | transloco
+        }}</label>
+        <input
+          id="holiday-name"
+          type="text"
+          formControlName="name"
+          [attr.aria-invalid]="fieldError('name') ? true : null"
+        />
+        @if (fieldError('name'); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </div>
+      <div>
+        <label class="check">
+          <input type="checkbox" formControlName="fixedSolar" />
+          <span>{{ 'leave.holidays.fields.fixedSolar' | transloco }}</span>
+        </label>
+        <span class="muted">{{ 'leave.holidays.hints.fixedSolar' | transloco }}</span>
+      </div>
+      @if (dialogError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+      <div class="dialog-actions">
+        <button type="button" class="btn" (click)="closeDialog()">
+          {{ 'admin.cancel' | transloco }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ (busy() ? 'admin.saving' : 'admin.save') | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>

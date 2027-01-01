@@ -679,7 +679,161 @@
     }
   },
   "leave": {
-    "title": "Nghỉ phép"
+    "title": "Nghỉ phép",
+    "tabs": {
+      "myBalance": "Quỹ phép của tôi",
+      "types": "Loại nghỉ",
+      "holidays": "Ngày lễ",
+      "balances": "Quỹ phép nhân viên"
+    },
+    "year": "Năm",
+    "yes": "Có",
+    "no": "Không",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "pagination": "Phân trang",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "pageOf": "Trang {{page}}/{{pages}}",
+    "weekdays": {
+      "0": "Chủ nhật",
+      "1": "Thứ Hai",
+      "2": "Thứ Ba",
+      "3": "Thứ Tư",
+      "4": "Thứ Năm",
+      "5": "Thứ Sáu",
+      "6": "Thứ Bảy"
+    },
+    "balances": {
+      "intro": "Nhân viên đang làm việc trong phạm vi bạn được xem. \"Tạm tính\" là số theo chính sách, quỹ chưa được tạo.",
+      "available": "Còn dùng được",
+      "availableAt": "Tính tại ngày {{date}}",
+      "entitled": "Được cấp",
+      "carried": "Từ năm trước",
+      "used": "Đã dùng",
+      "pending": "Chờ duyệt",
+      "columns": {
+        "employee": "Nhân viên",
+        "department": "Phòng ban"
+      },
+      "until": "đến {{date}}",
+      "projected": "Tạm tính",
+      "carryNote": "Còn {{days}} ngày phép năm trước, dùng được đến hết {{date}}.",
+      "carryExpired": "{{days}} ngày phép năm trước đã hết hạn từ sau {{date}}.",
+      "carriedOutNote": "{{days}} ngày đã chuyển sang năm {{year}}.",
+      "projectedNote": "Số tạm tính theo chính sách phép. Quỹ được tạo khi nhân sự chốt quỹ phép năm hoặc khi bạn gửi đơn đầu tiên.",
+      "empty": "Không có nhân viên nào trong phạm vi của bạn.",
+      "total": "{{count}} nhân viên",
+      "close": "Chốt quỹ phép năm {{year}}",
+      "confirmClose": "Chốt quỹ phép năm {{year}}? Hệ thống tạo quỹ cho mọi nhân viên đang làm việc và chuyển phép dư của năm {{previous}} sang. Phép đã chuyển không dùng được cho ngày nghỉ của năm {{previous}} nữa. Có thể chạy lại, không cộng hai lần.",
+      "closed": "Đã chốt quỹ phép năm {{year}}: tạo {{opened}} quỹ mới, chuyển {{carriedDays}} ngày phép năm {{previous}} cho {{carriedEmployees}} nhân viên.",
+      "withoutPrevious": "{{count}} nhân viên chưa có quỹ năm {{previous}} nên không có phép để chuyển."
+    },
+    "types": {
+      "intro": "Loại trừ quỹ phép dùng chung quỹ phép năm. Loại không dùng nữa thì tắt: đơn cũ vẫn giữ nguyên.",
+      "add": "Thêm loại nghỉ",
+      "empty": "Chưa có loại nghỉ nào.",
+      "unlimited": "Không giới hạn",
+      "columns": {
+        "code": "Mã",
+        "name": "Tên loại nghỉ",
+        "deductBalance": "Trừ quỹ phép",
+        "paid": "Có lương",
+        "maxDays": "Tối đa mỗi đơn (ngày)",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "on": "Đang bật",
+      "off": "Đã tắt",
+      "turnOn": "Bật",
+      "turnOff": "Tắt",
+      "createTitle": "Thêm loại nghỉ",
+      "editTitle": "Sửa loại nghỉ",
+      "fields": {
+        "code": "Mã loại nghỉ",
+        "name": "Tên loại nghỉ",
+        "deductBalance": "Trừ vào quỹ phép năm",
+        "paid": "Công ty trả lương cho ngày nghỉ",
+        "maxDays": "Số ngày tối đa mỗi đơn"
+      },
+      "hints": {
+        "code": "Chữ in hoa, số hoặc gạch dưới, vd WEDDING. Không đổi được sau khi tạo.",
+        "flags": "Loại đã có đơn nghỉ thì không đổi được hai lựa chọn này.",
+        "maxDays": "Bỏ trống nếu không giới hạn. Bội của 0,5, vd 2,5."
+      },
+      "validation": {
+        "code": {
+          "required": "Vui lòng nhập mã loại nghỉ",
+          "pattern": "Mã gồm 2–30 ký tự: chữ, số hoặc dấu gạch dưới, bắt đầu bằng chữ"
+        },
+        "name": {
+          "required": "Vui lòng nhập tên loại nghỉ",
+          "maxlength": "Tên loại nghỉ tối đa 100 ký tự"
+        },
+        "maxDaysPerRequest": {
+          "maxDays": "Nhập số từ 0,5 đến 999,5, bội của 0,5"
+        }
+      },
+      "confirmDeactivate": "Tắt loại nghỉ \"{{name}}\"? Nhân viên không chọn được loại này cho đơn mới.",
+      "created": "Đã thêm loại nghỉ {{name}}.",
+      "updated": "Đã lưu loại nghỉ {{name}}.",
+      "activated": "Đã bật loại nghỉ {{name}}.",
+      "deactivated": "Đã tắt loại nghỉ {{name}}."
+    },
+    "holidays": {
+      "intro": "Ngày lễ không tính vào số ngày nghỉ. Sao chép chỉ lấy ngày dương lịch cố định; Tết Nguyên đán, Giỗ Tổ Hùng Vương (theo âm lịch) và ngày nghỉ bù thay đổi mỗi năm nên phải nhập tay theo thông báo chính thức. Đổi danh mục không tính lại đơn nghỉ đã gửi.",
+      "add": "Thêm ngày lễ",
+      "copy": "Sao chép từ năm {{previous}}",
+      "empty": "Năm này chưa có ngày lễ nào.",
+      "columns": {
+        "date": "Ngày",
+        "weekday": "Thứ",
+        "name": "Tên ngày lễ",
+        "kind": "Lặp lại",
+        "actions": "Thao tác"
+      },
+      "fixed": "Cố định hằng năm",
+      "yearly": "Nhập theo năm",
+      "createTitle": "Thêm ngày lễ",
+      "editTitle": "Sửa ngày lễ",
+      "fields": {
+        "date": "Ngày",
+        "name": "Tên ngày lễ",
+        "fixedSolar": "Cố định theo dương lịch"
+      },
+      "hints": {
+        "fixedSolar": "Chọn nếu ngày lễ rơi đúng ngày này mỗi năm, vd 30/04. Không chọn cho lễ âm lịch và ngày nghỉ bù."
+      },
+      "validation": {
+        "date": {
+          "required": "Vui lòng chọn ngày"
+        },
+        "name": {
+          "required": "Vui lòng nhập tên ngày lễ",
+          "maxlength": "Tên ngày lễ tối đa 150 ký tự"
+        }
+      },
+      "confirmDelete": "Xóa ngày lễ \"{{name}}\" ({{date}})?",
+      "confirmCopy": "Sao chép các ngày dương lịch cố định của năm {{previous}} sang năm {{year}}? Lễ âm lịch và ngày nghỉ bù không được sao chép.",
+      "saved": "Đã lưu ngày lễ {{name}} ({{date}}).",
+      "deleted": "Đã xóa ngày lễ {{name}} ({{date}}).",
+      "copied": "Đã sao chép {{count}} ngày, {{existing}} ngày đã có sẵn.",
+      "manual": "Cần nhập tay: {{names}}."
+    },
+    "errors": {
+      "LEAVE_TYPE_CODE_EXISTS": "Mã loại nghỉ đã tồn tại.",
+      "LEAVE_TYPE_CODE_INVALID": "Mã loại nghỉ không hợp lệ.",
+      "LEAVE_TYPE_MAX_DAYS_INVALID": "Số ngày tối đa mỗi đơn phải từ 0,5 đến 999,5 và là bội của 0,5.",
+      "LEAVE_TYPE_ANNUAL_LOCKED": "Loại Phép năm là nguồn của quỹ phép nên luôn trừ quỹ phép và không tắt được.",
+      "LEAVE_TYPE_IN_USE": "Loại nghỉ đã có đơn nên không đổi được cờ trừ quỹ phép và có lương. Hãy tắt loại này và tạo loại mới.",
+      "LEAVE_TYPE_NOT_FOUND": "Không tìm thấy loại nghỉ.",
+      "HOLIDAY_DATE_EXISTS": "Ngày này đã có trong danh mục ngày lễ.",
+      "HOLIDAY_NOT_FOUND": "Không tìm thấy ngày lễ.",
+      "HOLIDAY_SOURCE_EMPTY": "Năm trước chưa có ngày lễ nào để sao chép.",
+      "LEAVE_YEAR_INVALID": "Năm phải trong khoảng 2000–2100.",
+      "LEAVE_EMPLOYEE_NOT_LINKED": "Tài khoản của bạn chưa gắn với hồ sơ nhân viên nên chưa có quỹ phép.",
+      "LEAVE_CLOSE_YEAR_INVALID": "Chỉ chốt được quỹ phép của năm hiện tại ({{currentYear}})."
+    }
   },
   "approvals": {
     "title": "Phê duyệt"

@@ -679,7 +679,161 @@
     }
   },
   "leave": {
-    "title": "Leave"
+    "title": "Leave",
+    "tabs": {
+      "myBalance": "My balance",
+      "types": "Leave types",
+      "holidays": "Holidays",
+      "balances": "Employee balances"
+    },
+    "year": "Year",
+    "yes": "Yes",
+    "no": "No",
+    "edit": "Edit",
+    "delete": "Delete",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}}/{{pages}}",
+    "weekdays": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "balances": {
+      "intro": "Working employees you are allowed to see. \"Projected\" figures follow the policy; the balance has not been created yet.",
+      "available": "Available",
+      "availableAt": "As of {{date}}",
+      "entitled": "Entitled",
+      "carried": "From last year",
+      "used": "Used",
+      "pending": "Pending",
+      "columns": {
+        "employee": "Employee",
+        "department": "Department"
+      },
+      "until": "until {{date}}",
+      "projected": "Projected",
+      "carryNote": "{{days}} days left from last year, usable until {{date}}.",
+      "carryExpired": "{{days}} days from last year expired after {{date}}.",
+      "carriedOutNote": "{{days}} days were moved to {{year}}.",
+      "projectedNote": "Projected from the leave policy. The balance is created when HR closes the leave year or when you send your first request.",
+      "empty": "No employees in your scope.",
+      "total": "{{count}} employees",
+      "close": "Close leave year {{year}}",
+      "confirmClose": "Close leave year {{year}}? This creates balances for all working employees and moves unused {{previous}} days. Moved days can no longer be used for {{previous}} dates. Running it again does not add days twice.",
+      "closed": "Leave year {{year}} closed: {{opened}} balances created, {{carriedDays}} days from {{previous}} moved for {{carriedEmployees}} employees.",
+      "withoutPrevious": "{{count}} employees had no {{previous}} balance, so nothing was moved for them."
+    },
+    "types": {
+      "intro": "Types that deduct share the annual leave balance. Turn off a type you no longer use: existing requests are kept.",
+      "add": "Add leave type",
+      "empty": "No leave types yet.",
+      "unlimited": "Unlimited",
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "deductBalance": "Deducts balance",
+        "paid": "Paid",
+        "maxDays": "Max per request (days)",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "on": "On",
+      "off": "Off",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "createTitle": "Add leave type",
+      "editTitle": "Edit leave type",
+      "fields": {
+        "code": "Code",
+        "name": "Name",
+        "deductBalance": "Deduct from annual leave balance",
+        "paid": "Paid by the company",
+        "maxDays": "Maximum days per request"
+      },
+      "hints": {
+        "code": "Capital letters, digits or underscores, e.g. WEDDING. Cannot be changed later.",
+        "flags": "These two options are locked once the type has requests.",
+        "maxDays": "Leave empty for no limit. Multiples of 0.5, e.g. 2.5."
+      },
+      "validation": {
+        "code": {
+          "required": "Enter a code",
+          "pattern": "2–30 characters: letters, digits or underscores, starting with a letter"
+        },
+        "name": {
+          "required": "Enter a name",
+          "maxlength": "Name is limited to 100 characters"
+        },
+        "maxDaysPerRequest": {
+          "maxDays": "Enter a number from 0.5 to 999.5, in steps of 0.5"
+        }
+      },
+      "confirmDeactivate": "Turn off \"{{name}}\"? Employees can no longer choose it for new requests.",
+      "created": "Leave type {{name}} added.",
+      "updated": "Leave type {{name}} saved.",
+      "activated": "Leave type {{name}} turned on.",
+      "deactivated": "Leave type {{name}} turned off."
+    },
+    "holidays": {
+      "intro": "Holidays do not count as leave days. Copying only takes fixed solar dates; Lunar New Year, Hung Kings' Day (lunar calendar) and substitute days change every year and must be entered by hand from the official notice. Changes do not recalculate requests already sent.",
+      "add": "Add holiday",
+      "copy": "Copy from {{previous}}",
+      "empty": "No holidays for this year yet.",
+      "columns": {
+        "date": "Date",
+        "weekday": "Weekday",
+        "name": "Name",
+        "kind": "Repeats",
+        "actions": "Actions"
+      },
+      "fixed": "Fixed every year",
+      "yearly": "Entered per year",
+      "createTitle": "Add holiday",
+      "editTitle": "Edit holiday",
+      "fields": {
+        "date": "Date",
+        "name": "Name",
+        "fixedSolar": "Fixed solar date"
+      },
+      "hints": {
+        "fixedSolar": "Select if the holiday falls on this date every year, e.g. 30/04. Do not select for lunar holidays or substitute days."
+      },
+      "validation": {
+        "date": {
+          "required": "Choose a date"
+        },
+        "name": {
+          "required": "Enter a name",
+          "maxlength": "Name is limited to 150 characters"
+        }
+      },
+      "confirmDelete": "Delete holiday \"{{name}}\" ({{date}})?",
+      "confirmCopy": "Copy fixed solar dates from {{previous}} to {{year}}? Lunar holidays and substitute days are not copied.",
+      "saved": "Holiday {{name}} ({{date}}) saved.",
+      "deleted": "Holiday {{name}} ({{date}}) deleted.",
+      "copied": "{{count}} days copied, {{existing}} already there.",
+      "manual": "Enter by hand: {{names}}."
+    },
+    "errors": {
+      "LEAVE_TYPE_CODE_EXISTS": "This leave type code already exists.",
+      "LEAVE_TYPE_CODE_INVALID": "Invalid leave type code.",
+      "LEAVE_TYPE_MAX_DAYS_INVALID": "Maximum days must be between 0.5 and 999.5, in steps of 0.5.",
+      "LEAVE_TYPE_ANNUAL_LOCKED": "Annual leave is the source of the balance, so it always deducts and cannot be turned off.",
+      "LEAVE_TYPE_IN_USE": "This type already has requests, so its deduct and paid options are locked. Turn it off and create a new type.",
+      "LEAVE_TYPE_NOT_FOUND": "Leave type not found.",
+      "HOLIDAY_DATE_EXISTS": "This date is already in the holiday list.",
+      "HOLIDAY_NOT_FOUND": "Holiday not found.",
+      "HOLIDAY_SOURCE_EMPTY": "The previous year has no holidays to copy.",
+      "LEAVE_YEAR_INVALID": "Year must be between 2000 and 2100.",
+      "LEAVE_EMPLOYEE_NOT_LINKED": "Your account is not linked to an employee profile, so there is no leave balance.",
+      "LEAVE_CLOSE_YEAR_INVALID": "Only the current leave year ({{currentYear}}) can be closed."
+    }
   },
   "approvals": {
     "title": "Approvals"

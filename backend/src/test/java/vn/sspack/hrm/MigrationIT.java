@@ -46,7 +46,8 @@ class MigrationIT {
                   AND table_name <> 'flyway_schema_history'
                 """, Integer.class);
 
-        assertThat(tables).isEqualTo(51);
+        // 50 bảng của docs/schema.sql + approval_request_approvers (V9) + leave_policies (V10)
+        assertThat(tables).isEqualTo(52);
     }
 
     @Test

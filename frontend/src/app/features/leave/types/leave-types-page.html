@@ -1,0 +1,156 @@
+<div class="toolbar">
+  <p class="muted intro">{{ 'leave.types.intro' | transloco }}</p>
+  <button type="button" class="btn btn-primary push" (click)="openCreate()">
+    {{ 'leave.types.add' | transloco }}
+  </button>
+</div>
+
+@if (error(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="notice" role="status">{{ message }}</p>
+}
+
+<section class="card table-wrap" [attr.aria-busy]="loading() || busy()">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'leave.types.columns.code' | transloco }}</th>
+        <th scope="col">{{ 'leave.types.columns.name' | transloco }}</th>
+        <th scope="col">{{ 'leave.types.columns.deductBalance' | transloco }}</th>
+        <th scope="col">{{ 'leave.types.columns.paid' | transloco }}</th>
+        <th scope="col" class="num">{{ 'leave.types.columns.maxDays' | transloco }}</th>
+        <th scope="col">{{ 'leave.types.columns.status' | transloco }}</th>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'leave.types.columns.actions' | transloco }}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (t of types(); track t.id) {
+        <tr [class.inactive]="!t.active" [attr.data-id]="t.id">
+          <td class="code">{{ t.code }}</td>
+          <td class="name">{{ t.name }}</td>
+          <td>{{ (t.deductBalance ? 'leave.yes' : 'leave.no') | transloco }}</td>
+          <td>{{ (t.paid ? 'leave.yes' : 'leave.no') | transloco }}</td>
+          <td class="num">
+            {{
+              t.maxDaysPerRequest === null
+                ? ('leave.types.unlimited' | transloco)
+                : formatDays(t.maxDaysPerRequest)
+            }}
+          </td>
+          <td>
+            <span class="chip" [class.chip-brand]="t.active">
+              {{ (t.active ? 'leave.types.on' : 'leave.types.off') | transloco }}
+            </span>
+          </td>
+          <td>
+            <div class="actions">
+              <button type="button" class="link-button" (click)="openEdit(t)">
+                {{ 'leave.edit' | transloco }}
+                <span class="visually-hidden">{{ t.name }}</span>
+              </button>
+              @if (!isAnnual(t)) {
+                <button type="button" class="link-button" (click)="setActive(t, !t.active)">
+                  {{ (t.active ? 'leave.types.turnOff' : 'leave.types.turnOn') | transloco }}
+                  <span class="visually-hidden">{{ t.name }}</span>
+                </button>
+              }
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="muted">
+            {{ (loading() ? 'admin.loading' : 'leave.types.empty') | transloco }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<dialog #editDialog class="dialog card" aria-labelledby="type-edit-title" (cancel)="closeDialog()">
+  @if (editing(); as current) {
+    <form class="dialog-body" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2 id="type-edit-title" class="heading">
+        {{ (current === 'new' ? 'leave.types.createTitle' : 'leave.types.editTitle') | transloco }}
+      </h2>
+      <div class="field">
+        <label class="field-label" for="type-code">{{
+          'leave.types.fields.code' | transloco
+        }}</label>
+        <input
+          id="type-code"
+          type="text"
+          formControlName="code"
+          autocomplete="off"
+          [attr.aria-invalid]="fieldError('code') ? true : null"
+        />
+        @if (fieldError('code'); as message) {
+          <span class="field-error">{{ message }}</span>
+        } @else {
+          <span class="muted">{{ 'leave.types.hints.code' | transloco }}</span>
+        }
+      </div>
+      <div class="field">
+        <label class="field-label" for="type-name">{{
+          'leave.types.fields.name' | transloco
+        }}</label>
+        <input
+          id="type-name"
+          type="text"
+          formControlName="name"
+          [attr.aria-invalid]="fieldError('name') ? true : null"
+        />
+        @if (fieldError('name'); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </div>
+      <div>
+        <label class="check">
+          <input type="checkbox" formControlName="deductBalance" />
+          <span>{{ 'leave.types.fields.deductBalance' | transloco }}</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" formControlName="paid" />
+          <span>{{ 'leave.types.fields.paid' | transloco }}</span>
+        </label>
+        @if (current !== 'new') {
+          <span class="muted">{{ 'leave.types.hints.flags' | transloco }}</span>
+        }
+      </div>
+      <div class="field">
+        <label class="field-label" for="type-max">{{
+          'leave.types.fields.maxDays' | transloco
+        }}</label>
+        <input
+          id="type-max"
+          type="text"
+          inputmode="decimal"
+          formControlName="maxDaysPerRequest"
+          autocomplete="off"
+          [attr.aria-invalid]="fieldError('maxDaysPerRequest') ? true : null"
+        />
+        @if (fieldError('maxDaysPerRequest'); as message) {
+          <span class="field-error">{{ message }}</span>
+        } @else {
+          <span class="muted">{{ 'leave.types.hints.maxDays' | transloco }}</span>
+        }
+      </div>
+      @if (dialogError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+      <div class="dialog-actions">
+        <button type="button" class="btn" (click)="closeDialog()">
+          {{ 'admin.cancel' | transloco }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ (busy() ? 'admin.saving' : 'admin.save') | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>

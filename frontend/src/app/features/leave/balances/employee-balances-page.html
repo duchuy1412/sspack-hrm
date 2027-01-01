@@ -1,0 +1,101 @@
+<div class="toolbar">
+  <div class="field year">
+    <label class="field-label" for="balance-year">{{ 'leave.year' | transloco }}</label>
+    <select id="balance-year" (change)="selectYear($any($event.target).value)">
+      @for (y of years; track y) {
+        <option [value]="y" [selected]="y === year()">{{ y }}</option>
+      }
+    </select>
+  </div>
+  @if (canClose()) {
+    <button type="button" class="btn btn-primary push" [disabled]="busy()" (click)="closeYear()">
+      {{ 'leave.balances.close' | transloco: { year: year() } }}
+    </button>
+  }
+</div>
+<p class="muted intro">{{ 'leave.balances.intro' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="notice" role="status">{{ message }}</p>
+}
+
+<section class="card" [attr.aria-busy]="loading() || busy()">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'leave.balances.columns.employee' | transloco }}</th>
+          <th scope="col">{{ 'leave.balances.columns.department' | transloco }}</th>
+          <th scope="col" class="num">{{ 'leave.balances.entitled' | transloco }}</th>
+          <th scope="col" class="num">{{ 'leave.balances.carried' | transloco }}</th>
+          <th scope="col" class="num">{{ 'leave.balances.used' | transloco }}</th>
+          <th scope="col" class="num">{{ 'leave.balances.pending' | transloco }}</th>
+          <th scope="col" class="num">{{ 'leave.balances.available' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.employeeId) {
+          <tr [attr.data-id]="r.employeeId">
+            <td class="name">
+              {{ r.fullName }}
+              <span class="muted">{{ r.employeeCode }}</span>
+            </td>
+            <td>{{ r.departmentName }}</td>
+            <td class="num">
+              {{ formatDays(r.balance.entitledDays) }}
+              @if (!r.balance.opened) {
+                <span class="chip">{{ 'leave.balances.projected' | transloco }}</span>
+              }
+            </td>
+            <td class="num">
+              {{ formatDays(r.balance.carriedDays) }}
+              @if (r.balance.carryExpireOn) {
+                <span class="muted">{{
+                  'leave.balances.until' | transloco: { date: formatDate(r.balance.carryExpireOn) }
+                }}</span>
+              }
+            </td>
+            <td class="num">{{ formatDays(r.balance.usedDays) }}</td>
+            <td class="num">{{ formatDays(r.balance.pendingDays) }}</td>
+            <td class="num">{{ formatDays(r.balance.availableDays) }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="muted">
+              {{ (loading() ? 'admin.loading' : 'leave.balances.empty') | transloco }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (totalPages() > 1) {
+    <footer class="pager">
+      <span class="muted">{{ 'leave.balances.total' | transloco: { count: total() } }}</span>
+      <nav class="pager-buttons" [attr.aria-label]="'leave.pagination' | transloco">
+        <button
+          type="button"
+          class="btn"
+          [disabled]="page() === 0 || loading()"
+          (click)="goTo(page() - 1)"
+        >
+          {{ 'leave.previous' | transloco }}
+        </button>
+        <span class="muted">{{
+          'leave.pageOf' | transloco: { page: page() + 1, pages: totalPages() }
+        }}</span>
+        <button
+          type="button"
+          class="btn"
+          [disabled]="page() >= totalPages() - 1 || loading()"
+          (click)="goTo(page() + 1)"
+        >
+          {{ 'leave.next' | transloco }}
+        </button>
+      </nav>
+    </footer>
+  }
+</section>

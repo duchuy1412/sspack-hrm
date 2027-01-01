@@ -57,6 +57,7 @@ describe('auth guards', () => {
     expect(safeReturnUrl('https://evil.example')).toBe('/');
     expect(safeReturnUrl('//evil.example')).toBe('/');
     expect(safeReturnUrl('/login')).toBe('/');
+    expect(safeReturnUrl('/forbidden')).toBe('/');
     expect(safeReturnUrl(undefined)).toBe('/');
   });
 });
