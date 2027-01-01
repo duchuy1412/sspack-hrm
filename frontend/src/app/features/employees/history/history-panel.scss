@@ -1,0 +1,153 @@
+// Tab Quá trình công tác trong hồ sơ nhân viên (EMP-03). Thành phần chung ở page-shared.scss.
+
+.toolbar h2,
+.panel p {
+  margin: 0;
+}
+
+.panel {
+  padding: var(--space-6);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: var(--space-6);
+  }
+
+  time {
+    color: var(--ink-muted);
+    font: var(--text-label);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.entry {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: 0 0 var(--space-6) var(--space-6);
+  border-left: 1px solid var(--line-strong);
+  overflow-wrap: anywhere;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: -6px;
+    width: 11px;
+    height: 11px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-strong);
+  }
+}
+
+li:last-child .entry {
+  padding-bottom: 0;
+}
+
+.event {
+  font: var(--text-subheading);
+}
+
+.note {
+  white-space: pre-line;
+}
+
+.entry a {
+  color: var(--brand-strong);
+}
+
+dl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+  }
+
+  dt {
+    color: var(--ink-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.dialog {
+  width: min(600px, calc(100vw - 2 * var(--space-4)));
+  padding: 0;
+  color: var(--ink);
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--ink) 40%, transparent);
+  }
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.field select {
+  width: 100%;
+}
+
+input[type='date'] {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: var(--text-body);
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 560px) {
+  .panel {
+    padding: var(--space-4);
+  }
+
+  .timeline li {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}

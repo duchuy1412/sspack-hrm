@@ -2,6 +2,7 @@ import { Department } from '../org/departments/department.models';
 import { Position } from '../org/org-catalog.api';
 import { Contract, ExpiringContract } from './contracts/contracts.api';
 import { Employee, EmployeeSummary } from './employees.api';
+import { EmploymentHistory } from './history/history.api';
 
 /** Dữ liệu hư cấu dùng chung cho spec của phân hệ Nhân viên. */
 export function department(id: number, name: string, path: string, active = true): Department {
@@ -138,6 +139,25 @@ export function expiringContract(
     employeeCode: `SP0${contractId}`,
     employeeName: `Nhân viên ${contractId}`,
     departmentName: 'Xưởng In',
+    ...extra,
+  };
+}
+
+export function historyEntry(
+  id: number,
+  extra: Partial<EmploymentHistory> = {},
+): EmploymentHistory {
+  return {
+    id,
+    type: 'TRANSFER',
+    effectiveDate: '2023-03-01',
+    departmentId: 2,
+    departmentName: 'Xưởng In',
+    positionId: null,
+    positionName: null,
+    decisionNo: null,
+    note: null,
+    createdAt: '2026-11-09T09:00:00+07:00',
     ...extra,
   };
 }

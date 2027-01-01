@@ -4,8 +4,10 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -15,6 +17,11 @@ import vn.sspack.hrm.employee.domain.EmployeeStatus;
 public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSpecificationExecutor<Employee> {
 
     Optional<Employee> findByIdAndCompanyId(Long id, Long companyId);
+
+    /** Khóa dòng hồ sơ để các sự kiện công tác của một người được ghi lần lượt (EMP-03). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from Employee e where e.id = :id and e.companyId = :companyId")
+    Optional<Employee> findForUpdate(@Param("id") Long id, @Param("companyId") Long companyId);
 
     Optional<Employee> findByCompanyIdAndUserId(Long companyId, Long userId);
 

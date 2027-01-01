@@ -605,7 +605,8 @@
     "tabs": {
       "label": "Profile sections",
       "profile": "Profile",
-      "contracts": "Contracts"
+      "contracts": "Contracts",
+      "history": "Employment history"
     },
     "contracts": {
       "title": "Employment contracts",
@@ -689,6 +690,69 @@
         "title": "Contracts ending in the next {{days}} days: {{count}}",
         "endsOn": "ends {{date}}.",
         "more": "Show more"
+      }
+    },
+    "history": {
+      "title": "Employment history",
+      "add": "Record event",
+      "save": "Record",
+      "empty": "No events yet.",
+      "decision": "Decision no. {{no}}",
+      "salaryInContract": "The salary is in the contract.",
+      "openContracts": "View contracts",
+      "keepDepartment": "Keep current department",
+      "recordedAndUpdated": "Event recorded and profile updated.",
+      "recordedOnly": "Event recorded. The current department and position are unchanged.",
+      "recordedSalary": "Salary change recorded. Create a contract with the new salary in the Contracts tab.",
+      "types": {
+        "HIRE": "Hired",
+        "TRANSFER": "Transfer",
+        "PROMOTION": "Appointment",
+        "SALARY_CHANGE": "Salary change",
+        "RESIGN": "Resigned",
+        "TERMINATE": "Terminated"
+      },
+      "fields": {
+        "type": "Event type",
+        "effectiveDate": "Effective date",
+        "department": "New department",
+        "departmentOptional": "New department (optional)",
+        "position": "New position",
+        "decisionNo": "Decision number (optional)",
+        "note": "Note (optional)"
+      },
+      "hints": {
+        "profile": "The profile follows this event unless a later event already exists.",
+        "salary": "Record only the date and decision number, not the amount. Set the new salary in the Contracts tab.",
+        "appendOnly": "Recorded events cannot be edited or deleted. To correct a mistake, add a new event and explain it in the note."
+      },
+      "validation": {
+        "effectiveDate": {
+          "required": "Enter the effective date"
+        },
+        "departmentId": {
+          "required": "Choose the new department"
+        },
+        "positionId": {
+          "required": "Choose the new position"
+        },
+        "decisionNo": {
+          "maxlength": "Decision number: at most 50 characters"
+        },
+        "note": {
+          "maxlength": "Note: at most 1000 characters"
+        },
+        "future": "Future effective dates are not supported yet",
+        "beforeHire": "The effective date cannot be before the hire date ({{date}})"
+      },
+      "errors": {
+        "EMPLOYMENT_HISTORY_TYPE_NOT_ALLOWED": "Only transfers, appointments and salary changes can be recorded directly.",
+        "EMPLOYMENT_HISTORY_DEPARTMENT_REQUIRED": "Choose the new department.",
+        "EMPLOYMENT_HISTORY_POSITION_REQUIRED": "Choose the new position.",
+        "EMPLOYMENT_HISTORY_FIELDS_NOT_ALLOWED": "A transfer only changes the department; a salary change carries no department or position.",
+        "EMPLOYMENT_HISTORY_BEFORE_HIRE": "The effective date cannot be before the hire date.",
+        "EMPLOYMENT_HISTORY_DATE_IN_FUTURE": "Future effective dates are not supported yet. Record the event once it takes effect.",
+        "EMPLOYMENT_HISTORY_EMPLOYEE_LEFT": "The employee has left; no further events can be recorded."
       }
     }
   },

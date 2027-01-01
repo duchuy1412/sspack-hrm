@@ -605,7 +605,8 @@
     "tabs": {
       "label": "Mục của hồ sơ",
       "profile": "Hồ sơ",
-      "contracts": "Hợp đồng"
+      "contracts": "Hợp đồng",
+      "history": "Quá trình công tác"
     },
     "contracts": {
       "title": "Hợp đồng lao động",
@@ -689,6 +690,69 @@
         "title": "{{count}} hợp đồng hết hạn trong {{days}} ngày tới",
         "endsOn": "kết thúc {{date}}.",
         "more": "Xem thêm"
+      }
+    },
+    "history": {
+      "title": "Quá trình công tác",
+      "add": "Ghi nhận sự kiện",
+      "save": "Ghi nhận",
+      "empty": "Chưa có sự kiện nào.",
+      "decision": "Quyết định số {{no}}",
+      "salaryInContract": "Mức lương nằm ở hợp đồng.",
+      "openContracts": "Xem hợp đồng",
+      "keepDepartment": "Giữ nguyên phòng ban",
+      "recordedAndUpdated": "Đã ghi nhận sự kiện và cập nhật hồ sơ.",
+      "recordedOnly": "Đã ghi nhận sự kiện. Phòng ban và chức danh hiện tại của hồ sơ không đổi.",
+      "recordedSalary": "Đã ghi nhận điều chỉnh lương. Hãy lập hợp đồng với mức lương mới ở tab Hợp đồng.",
+      "types": {
+        "HIRE": "Vào làm",
+        "TRANSFER": "Điều chuyển",
+        "PROMOTION": "Bổ nhiệm",
+        "SALARY_CHANGE": "Điều chỉnh lương",
+        "RESIGN": "Nghỉ việc",
+        "TERMINATE": "Chấm dứt"
+      },
+      "fields": {
+        "type": "Loại sự kiện",
+        "effectiveDate": "Ngày hiệu lực",
+        "department": "Phòng ban mới",
+        "departmentOptional": "Phòng ban mới (không bắt buộc)",
+        "position": "Chức danh mới",
+        "decisionNo": "Số quyết định (không bắt buộc)",
+        "note": "Ghi chú (không bắt buộc)"
+      },
+      "hints": {
+        "profile": "Hồ sơ đổi theo sự kiện này, trừ khi đã có sự kiện hiệu lực muộn hơn.",
+        "salary": "Chỉ ghi ngày và số quyết định, không nhập số tiền. Mức lương mới lập ở tab Hợp đồng.",
+        "appendOnly": "Sự kiện đã ghi không sửa, không xóa được. Nếu ghi sai, thêm sự kiện mới và nêu rõ ở ghi chú."
+      },
+      "validation": {
+        "effectiveDate": {
+          "required": "Vui lòng nhập ngày hiệu lực"
+        },
+        "departmentId": {
+          "required": "Vui lòng chọn phòng ban mới"
+        },
+        "positionId": {
+          "required": "Vui lòng chọn chức danh mới"
+        },
+        "decisionNo": {
+          "maxlength": "Số quyết định tối đa 50 ký tự"
+        },
+        "note": {
+          "maxlength": "Ghi chú tối đa 1000 ký tự"
+        },
+        "future": "Chưa hỗ trợ ngày hiệu lực trong tương lai",
+        "beforeHire": "Ngày hiệu lực không được trước ngày vào làm ({{date}})"
+      },
+      "errors": {
+        "EMPLOYMENT_HISTORY_TYPE_NOT_ALLOWED": "Chỉ ghi trực tiếp được điều chuyển, bổ nhiệm và điều chỉnh lương.",
+        "EMPLOYMENT_HISTORY_DEPARTMENT_REQUIRED": "Vui lòng chọn phòng ban mới.",
+        "EMPLOYMENT_HISTORY_POSITION_REQUIRED": "Vui lòng chọn chức danh mới.",
+        "EMPLOYMENT_HISTORY_FIELDS_NOT_ALLOWED": "Điều chuyển chỉ đổi phòng ban; điều chỉnh lương không kèm phòng ban hay chức danh.",
+        "EMPLOYMENT_HISTORY_BEFORE_HIRE": "Ngày hiệu lực không được trước ngày vào làm.",
+        "EMPLOYMENT_HISTORY_DATE_IN_FUTURE": "Chưa hỗ trợ ngày hiệu lực trong tương lai. Hãy ghi nhận khi đến ngày hiệu lực.",
+        "EMPLOYMENT_HISTORY_EMPLOYEE_LEFT": "Nhân viên đã nghỉ việc, không ghi thêm quá trình công tác được."
       }
     }
   },

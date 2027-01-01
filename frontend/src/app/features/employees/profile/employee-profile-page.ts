@@ -25,6 +25,7 @@ import { RbacErrorMessages } from '../../admin/rbac.api';
 import { DepartmentsApi } from '../../org/departments/departments.api';
 import { OrgCatalogApi, Position } from '../../org/org-catalog.api';
 import { ContractsPanel } from '../contracts/contracts-panel';
+import { HistoryPanel } from '../history/history-panel';
 import {
   CREATE_STATUSES,
   Employee,
@@ -60,7 +61,7 @@ export const birthDateValidator: ValidatorFn = (
 };
 
 /** Tab của trang hồ sơ, theo `?tab=` trong URL. Thêm tab: thêm khóa ở đây, điều kiện ở `tabs`, nhánh ở template. */
-export type ProfileTab = 'profile' | 'contracts';
+export type ProfileTab = 'profile' | 'contracts' | 'history';
 
 type Field =
   | 'code'
@@ -83,7 +84,7 @@ type Field =
  */
 @Component({
   selector: 'hrm-employee-profile-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, ContractsPanel],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, ContractsPanel, HistoryPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: [
     '../../../shared/ui/page-shared.scss',
@@ -125,10 +126,17 @@ export class EmployeeProfilePage {
     () => this.isNew() || (this.employee()?.editable ?? false),
   );
 
-  /** Hợp đồng có lương: cùng người xem với thông tin cá nhân (nhân sự và chính chủ), server cũng chặn. */
-  protected readonly tabs = computed<ProfileTab[]>(() =>
-    this.employee()?.personalVisible ? ['profile', 'contracts'] : ['profile'],
-  );
+  /**
+   * Hợp đồng có lương: cùng người xem với thông tin cá nhân (nhân sự và chính chủ), server cũng chặn. Quá trình
+   * công tác: ai thấy hồ sơ đều thấy, server tự bỏ dòng lương.
+   */
+  protected readonly tabs = computed<ProfileTab[]>(() => {
+    const e = this.employee();
+    if (!e) {
+      return ['profile'];
+    }
+    return e.personalVisible ? ['profile', 'contracts', 'history'] : ['profile', 'history'];
+  });
   protected readonly activeTab = computed<ProfileTab>(
     () => this.tabs().find((t) => t === this.tab()) ?? 'profile',
   );
@@ -213,6 +221,34 @@ export class EmployeeProfilePage {
         this.error.set(this.errors.describe(err, EMPLOYEE_ERROR_PREFIXES));
         this.loading.set(false);
       },
+    });
+  }
+
+  /**
+   * Nạp lại hồ sơ sau khi ghi quá trình công tác, không đổi tab. Biểu mẫu đang sửa dở thì giữ, chỉ thay phòng
+   * ban và chức danh bằng giá trị mới: giữ giá trị cũ thì lần lưu sau sẽ đảo ngược sự kiện vừa ghi.
+   */
+  protected refresh(): void {
+    const id = this.employee()?.id;
+    if (id === undefined) {
+      return;
+    }
+    this.api.get(id).subscribe({
+      next: (fresh) => {
+        if (this.employee()?.id !== id) {
+          return;
+        }
+        this.employee.set(fresh);
+        if (this.form.pristine) {
+          this.fill(fresh);
+        } else {
+          this.form.controls.departmentId.reset(String(fresh.departmentId));
+          this.form.controls.positionId.reset(
+            fresh.positionId === null ? '' : String(fresh.positionId),
+          );
+        }
+      },
+      error: (err: unknown) => this.error.set(this.errors.describe(err, EMPLOYEE_ERROR_PREFIXES)),
     });
   }
 

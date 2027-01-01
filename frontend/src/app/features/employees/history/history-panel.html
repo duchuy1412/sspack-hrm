@@ -1,0 +1,212 @@
+<div class="toolbar">
+  <h2 class="heading">{{ 'employees.history.title' | transloco }}</h2>
+  @if (canRecord()) {
+    <button type="button" class="btn btn-primary" (click)="open()">
+      {{ 'employees.history.add' | transloco }}
+    </button>
+  }
+</div>
+
+@if (error(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="notice" role="status">{{ message }}</p>
+}
+
+<section class="card panel" [attr.aria-busy]="loading() || busy()">
+  @if (entries().length) {
+    <ol class="timeline">
+      @for (h of entries(); track h.id) {
+        <li [attr.data-id]="h.id">
+          <time [attr.datetime]="h.effectiveDate">{{ formatDate(h.effectiveDate) }}</time>
+          <div class="entry">
+            <p class="event">{{ 'employees.history.types.' + h.type | transloco }}</p>
+            @if (h.departmentId !== null || h.positionId !== null) {
+              <dl>
+                @if (h.positionId !== null) {
+                  <div>
+                    <dt>{{ 'employees.fields.position' | transloco }}</dt>
+                    <dd>{{ h.positionName ?? '—' }}</dd>
+                  </div>
+                }
+                @if (h.departmentId !== null) {
+                  <div>
+                    <dt>{{ 'employees.fields.department' | transloco }}</dt>
+                    <dd>{{ h.departmentName ?? '—' }}</dd>
+                  </div>
+                }
+              </dl>
+            }
+            @if (h.type === 'SALARY_CHANGE') {
+              <p class="muted">
+                {{ 'employees.history.salaryInContract' | transloco }}
+                <a
+                  [routerLink]="['/employees', employee().id]"
+                  [queryParams]="{ tab: 'contracts' }"
+                  >{{ 'employees.history.openContracts' | transloco }}</a
+                >
+              </p>
+            }
+            @if (h.note) {
+              <p class="note">{{ h.note }}</p>
+            }
+            @if (h.decisionNo) {
+              <p class="muted">
+                {{ 'employees.history.decision' | transloco: { no: h.decisionNo } }}
+              </p>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  } @else if (loading() || !error()) {
+    <p class="muted">
+      {{ (loading() ? 'admin.loading' : 'employees.history.empty') | transloco }}
+    </p>
+  }
+</section>
+
+<dialog #dialog class="dialog card" aria-labelledby="history-form-title" (cancel)="close()">
+  @if (dialogOpen()) {
+    <form class="dialog-body history-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2 id="history-form-title" class="heading">{{ 'employees.history.add' | transloco }}</h2>
+      <div class="pair">
+        <div class="field">
+          <label class="field-label" for="history-type">{{
+            'employees.history.fields.type' | transloco
+          }}</label>
+          <select id="history-type" formControlName="type">
+            @for (t of types; track t) {
+              <option [value]="t">{{ 'employees.history.types.' + t | transloco }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="history-date">{{
+            'employees.history.fields.effectiveDate' | transloco
+          }}</label>
+          <input
+            id="history-date"
+            type="date"
+            formControlName="effectiveDate"
+            [min]="employee().hireDate"
+            [max]="today"
+            [attr.aria-invalid]="fieldError('effectiveDate') ? true : null"
+          />
+          @if (fieldError('effectiveDate'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+        @if (type() === 'PROMOTION') {
+          <div class="field">
+            <label class="field-label" for="history-position">{{
+              'employees.history.fields.position' | transloco
+            }}</label>
+            <select
+              id="history-position"
+              formControlName="positionId"
+              [attr.aria-invalid]="fieldError('positionId') ? true : null"
+            >
+              <option value="" disabled>
+                {{ 'employees.profile.choosePosition' | transloco }}
+              </option>
+              @for (p of sortedPositions(); track p.id) {
+                <option [value]="p.id">
+                  {{ p.name }} ({{ p.code }}){{
+                    p.active ? '' : ' – ' + ('org.status.inactive' | transloco)
+                  }}
+                </option>
+              }
+            </select>
+            @if (fieldError('positionId'); as message) {
+              <span class="field-error">{{ message }}</span>
+            }
+          </div>
+        }
+        @if (type() !== 'SALARY_CHANGE') {
+          <div class="field">
+            <label class="field-label" for="history-department">{{
+              (type() === 'TRANSFER'
+                ? 'employees.history.fields.department'
+                : 'employees.history.fields.departmentOptional'
+              ) | transloco
+            }}</label>
+            <select
+              id="history-department"
+              formControlName="departmentId"
+              [attr.aria-invalid]="fieldError('departmentId') ? true : null"
+            >
+              <option value="" [disabled]="type() === 'TRANSFER'">
+                {{
+                  (type() === 'TRANSFER'
+                    ? 'employees.profile.chooseDepartment'
+                    : 'employees.history.keepDepartment'
+                  ) | transloco
+                }}
+              </option>
+              @for (d of departments(); track d.id) {
+                <option [value]="d.id">
+                  {{ d.label
+                  }}{{ d.active ? '' : ' (' + ('org.status.inactive' | transloco) + ')' }}
+                </option>
+              }
+            </select>
+            @if (fieldError('departmentId'); as message) {
+              <span class="field-error">{{ message }}</span>
+            }
+          </div>
+        }
+        <div class="field">
+          <label class="field-label" for="history-decision">{{
+            'employees.history.fields.decisionNo' | transloco
+          }}</label>
+          <input
+            id="history-decision"
+            type="text"
+            formControlName="decisionNo"
+            autocomplete="off"
+            [attr.aria-invalid]="fieldError('decisionNo') ? true : null"
+          />
+          @if (fieldError('decisionNo'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="history-note">{{
+          'employees.history.fields.note' | transloco
+        }}</label>
+        <textarea
+          id="history-note"
+          rows="3"
+          formControlName="note"
+          [attr.aria-invalid]="fieldError('note') ? true : null"
+        ></textarea>
+        @if (fieldError('note'); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </div>
+      <p class="muted type-hint">
+        {{
+          (type() === 'SALARY_CHANGE'
+            ? 'employees.history.hints.salary'
+            : 'employees.history.hints.profile'
+          ) | transloco
+        }}
+      </p>
+      <p class="muted">{{ 'employees.history.hints.appendOnly' | transloco }}</p>
+      @if (dialogError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+      <div class="dialog-actions">
+        <button type="button" class="btn" (click)="close()">
+          {{ 'admin.cancel' | transloco }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ (busy() ? 'admin.saving' : 'employees.history.save') | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>
