@@ -10,11 +10,15 @@ const firstAdminTab: RedirectFunction = () => {
   if (auth.hasPermission('role:manage')) {
     return 'roles';
   }
-  return auth.hasPermission('user:manage') ? 'users' : 'audit';
+  if (auth.hasPermission('user:manage')) {
+    return 'users';
+  }
+  return auth.hasPermission('audit:read') ? 'audit' : 'approval-workflows';
 };
 
 /**
- * Phân hệ Quản trị: vai trò và gán vai trò (PLT-03), nhật ký thao tác (PLT-04). Lazy-load từ app.routes.ts.
+ * Phân hệ Quản trị: vai trò và gán vai trò (PLT-03), nhật ký thao tác (PLT-04), luồng phê duyệt
+ * (PLT-06). Lazy-load từ app.routes.ts.
  */
 export default [
   {
@@ -46,6 +50,14 @@ export default [
         path: 'audit',
         canActivate: [requireAnyPermission('audit:read')],
         loadComponent: () => import('./audit/audit-page').then((m) => m.AuditPage),
+      },
+      {
+        path: 'approval-workflows',
+        canActivate: [requireAnyPermission('approval:configure')],
+        loadComponent: () =>
+          import('./approval-workflows/approval-workflows-page').then(
+            (m) => m.ApprovalWorkflowsPage,
+          ),
       },
     ],
   },
