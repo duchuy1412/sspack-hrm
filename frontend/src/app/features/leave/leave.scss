@@ -9,8 +9,17 @@
 }
 
 .intro {
-  flex: 1 1 320px;
   margin: 0;
+}
+
+// Chỉ co giãn khi nằm trong hàng ngang; ở cột dọc flex-basis sẽ thành chiều cao
+.toolbar .intro {
+  flex: 1 1 320px;
+}
+
+// Tiêu đề cột số dài được xuống dòng để cột trạng thái và thao tác không bị đẩy khuất
+.table-wrap th.num {
+  white-space: normal;
 }
 
 .check {
