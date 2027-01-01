@@ -51,6 +51,12 @@ describe('EmployeesPage (EMP-01)', () => {
     const first = expectList();
     inspect(first);
     respond(first, ROWS, 45);
+    if (role === 'HR') {
+      http
+        .expectOne((r) => r.url === '/api/v1/contracts/expiring')
+        .flush({ content: [], page: 0, size: 5, totalElements: 0, totalPages: 0 });
+      fixture.detectChanges();
+    }
   }
 
   afterEach(() => http.verify());
@@ -105,6 +111,16 @@ describe('EmployeesPage (EMP-01)', () => {
     TestBed.resetTestingModule();
     await setUp('MANAGER');
     expect(text('.page-header')).not.toContain('Thêm nhân viên');
+  });
+
+  it('vùng hợp đồng sắp hết hạn chỉ có với employee:manage, quản lý không gọi API', async () => {
+    await setUp('HR');
+    expect(host.querySelector('hrm-expiring-contracts')).not.toBeNull();
+
+    TestBed.resetTestingModule();
+    await setUp('MANAGER');
+    expect(host.querySelector('hrm-expiring-contracts')).toBeNull();
+    http.expectNone((r) => r.url === '/api/v1/contracts/expiring');
   });
 
   it('ô phòng ban xếp theo cây, thụt lề cấp con', async () => {

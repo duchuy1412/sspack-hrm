@@ -601,6 +601,95 @@
       "EMPLOYEE_DEPARTMENT_INACTIVE": "The department is inactive. Choose another department.",
       "EMPLOYEE_POSITION_INACTIVE": "The position is inactive. Choose another position.",
       "EMPLOYEE_OUT_OF_SCOPE": "The department is outside the data scope you manage."
+    },
+    "tabs": {
+      "label": "Profile sections",
+      "profile": "Profile",
+      "contracts": "Contracts"
+    },
+    "contracts": {
+      "title": "Employment contracts",
+      "add": "Add contract",
+      "createTitle": "Add contract",
+      "editTitle": "Edit draft contract",
+      "saveDraft": "Save draft",
+      "edit": "Edit",
+      "activate": "Activate",
+      "terminate": "Terminate",
+      "terminateTitle": "Terminate contract {{no}}",
+      "empty": "No contracts yet.",
+      "noEndDate": "no end date",
+      "signedOn": "Signed {{date}}",
+      "terminatedOn": "Terminated {{date}}",
+      "daysLeft": "Days left: {{days}}",
+      "endsToday": "Ends today",
+      "draftHint": "The contract is saved as a draft and can be edited until it is activated.",
+      "terminateHint": "The termination date is the last day the contract is in force. This cannot be undone.",
+      "confirmActivate": "Activate contract {{no}}? Once active its terms cannot be edited, only terminated.",
+      "created": "Draft contract {{no}} saved.",
+      "updated": "Draft contract {{no}} updated.",
+      "activated": "Contract {{no}} activated.",
+      "terminated": "Contract {{no}} terminated.",
+      "types": {
+        "PROBATION": "Probation",
+        "FIXED_TERM": "Fixed term",
+        "INDEFINITE": "Indefinite term"
+      },
+      "statuses": {
+        "DRAFT": "Draft",
+        "ACTIVE": "In force",
+        "EXPIRED": "Expired",
+        "TERMINATED": "Terminated"
+      },
+      "fields": {
+        "contractNo": "Contract number",
+        "type": "Contract type",
+        "period": "Term",
+        "startDate": "Start date",
+        "endDate": "End date",
+        "baseSalary": "Base salary (₫)",
+        "insuranceSalary": "Insurance salary (₫)",
+        "insuranceSalaryOptional": "Insurance salary (₫, optional)",
+        "signedDateOptional": "Signed date (optional)",
+        "status": "Status",
+        "actions": "Actions",
+        "terminatedOn": "Termination date"
+      },
+      "validation": {
+        "contractNoRequired": "Enter the contract number",
+        "maxlength": "Contract number can be at most 50 characters",
+        "startDateRequired": "Enter the start date",
+        "beforeHire": "The start date cannot be before the hire date ({{date}})",
+        "endDateRequired": "Enter the end date",
+        "endBeforeStart": "The end date cannot be before the start date",
+        "baseSalaryRequired": "Enter the base salary",
+        "money": "Enter a whole amount in VND, up to 15 digits, e.g. 18.450.000",
+        "future": "The signed date cannot be in the future",
+        "terminatedOn": "Choose a date from {{from}} to {{to}}"
+      },
+      "errors": {
+        "CONTRACT_NOT_FOUND": "Contract not found, or the employee is outside the scope you manage.",
+        "CONTRACT_ACCESS_DENIED": "Contracts are visible only to HR and the employee.",
+        "CONTRACT_NO_EXISTS": "This contract number already exists.",
+        "CONTRACT_NO_INVALID": "Enter the contract number (up to 50 characters).",
+        "CONTRACT_OVERLAP": "The employee already has a contract in force during this period. Terminate it or change the dates.",
+        "CONTRACT_EMPLOYEE_LEFT": "The employee has left, so contracts cannot be created or activated.",
+        "CONTRACT_END_DATE_REQUIRED": "Probation and fixed-term contracts need an end date.",
+        "CONTRACT_END_DATE_NOT_ALLOWED": "Indefinite-term contracts have no end date.",
+        "CONTRACT_END_BEFORE_START": "The end date cannot be before the start date.",
+        "CONTRACT_START_BEFORE_HIRE": "The start date cannot be before the hire date.",
+        "CONTRACT_SALARY_INVALID": "Salaries are whole VND amounts of up to 15 digits; the base salary must be above 0.",
+        "CONTRACT_SIGNED_DATE_INVALID": "The signed date cannot be in the future.",
+        "CONTRACT_NOT_DRAFT": "Only draft contracts can be edited or activated.",
+        "CONTRACT_NOT_ACTIVE": "Only contracts in force can be terminated.",
+        "CONTRACT_TERMINATION_DATE_INVALID": "The termination date must be between the start date and today.",
+        "CONTRACT_DAYS_INVALID": "The warning period must be 0 to 365 days."
+      },
+      "expiring": {
+        "title": "Contracts ending in the next {{days}} days: {{count}}",
+        "endsOn": "ends {{date}}.",
+        "more": "Show more"
+      }
     }
   },
   "approvalConfig": {
