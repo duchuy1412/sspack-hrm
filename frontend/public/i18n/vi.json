@@ -1015,6 +1015,45 @@
   },
   "approvals": {
     "title": "Phê duyệt",
+    "intro": "Đơn nghỉ đang chờ bạn duyệt, đơn cũ nhất trước.",
+    "loading": "Đang tải…",
+    "empty": "Không có đơn nào chờ bạn duyệt.",
+    "noPermission": "Hiện trang này chỉ có đơn nghỉ và bạn không có quyền duyệt đơn nghỉ.",
+    "columns": {
+      "employee": "Nhân viên",
+      "request": "Đơn nghỉ",
+      "days": "Số ngày",
+      "actions": "Thao tác"
+    },
+    "selectAll": "Chọn tất cả",
+    "selectOne": "Chọn đơn của {{name}}, {{period}}",
+    "stepOf": "Cấp {{step}}/{{total}}",
+    "reason": "Lý do: {{text}}",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "approveSelected": "Duyệt {{count}} đơn đã chọn",
+    "selectHint": "Chọn nhiều đơn để duyệt cùng lúc.",
+    "batchLimit": "Mỗi lần duyệt tối đa {{max}} đơn.",
+    "confirmBatch": "Duyệt {{count}} đơn đã chọn?",
+    "approved": "Đã duyệt đơn nghỉ của {{name}}, {{period}}.",
+    "rejected": "Đã từ chối đơn nghỉ của {{name}}, {{period}}.",
+    "batch": {
+      "title": "Kết quả duyệt",
+      "summary": "Đã duyệt {{ok}}/{{total}} đơn.",
+      "ok": "Đã duyệt",
+      "failed": "Chưa duyệt"
+    },
+    "rejectDialog": {
+      "title": "Từ chối đơn nghỉ",
+      "subject": "{{name}}: {{type}}, {{period}} ({{days}} ngày)",
+      "reason": "Lý do từ chối",
+      "hint": "Người gửi xem được lý do này.",
+      "required": "Vui lòng nhập lý do từ chối",
+      "maxlength": "Lý do tối đa 1000 ký tự",
+      "submit": "Từ chối đơn",
+      "submitting": "Đang gửi…",
+      "cancel": "Hủy"
+    },
     "errors": {
       "APPROVAL_STEP_CHANGED": "Đơn đã sang cấp duyệt khác nên thao tác chưa được thực hiện. Danh sách đã được tải lại.",
       "APPROVAL_ALREADY_DECIDED": "Đơn đã có kết quả hoặc đã được rút.",

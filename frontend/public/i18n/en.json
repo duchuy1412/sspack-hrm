@@ -1015,6 +1015,45 @@
   },
   "approvals": {
     "title": "Approvals",
+    "intro": "Leave requests waiting for you, oldest first.",
+    "loading": "Loading…",
+    "empty": "Nothing is waiting for your approval.",
+    "noPermission": "This page only has leave requests for now, and you do not have permission to approve them.",
+    "columns": {
+      "employee": "Employee",
+      "request": "Request",
+      "days": "Days",
+      "actions": "Actions"
+    },
+    "selectAll": "Select all",
+    "selectOne": "Select the request of {{name}}, {{period}}",
+    "stepOf": "Step {{step}}/{{total}}",
+    "reason": "Reason: {{text}}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveSelected": "Approve {{count}} selected",
+    "selectHint": "Select several requests to approve them together.",
+    "batchLimit": "At most {{max}} requests at a time.",
+    "confirmBatch": "Approve {{count}} selected requests?",
+    "approved": "Approved the leave request of {{name}}, {{period}}.",
+    "rejected": "Rejected the leave request of {{name}}, {{period}}.",
+    "batch": {
+      "title": "Approval results",
+      "summary": "Approved {{ok}}/{{total}} requests.",
+      "ok": "Approved",
+      "failed": "Not approved"
+    },
+    "rejectDialog": {
+      "title": "Reject leave request",
+      "subject": "{{name}}: {{type}}, {{period}} ({{days}} days)",
+      "reason": "Reason for rejection",
+      "hint": "The requester can see this reason.",
+      "required": "Enter a reason for rejection",
+      "maxlength": "Reason must be at most 1000 characters",
+      "submit": "Reject request",
+      "submitting": "Sending…",
+      "cancel": "Cancel"
+    },
     "errors": {
       "APPROVAL_STEP_CHANGED": "The request has moved to another step, so nothing was done. The list has been reloaded.",
       "APPROVAL_ALREADY_DECIDED": "The request was already decided or withdrawn.",

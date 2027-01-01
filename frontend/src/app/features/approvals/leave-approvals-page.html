@@ -1,0 +1,186 @@
+<h1 class="display">{{ 'approvals.title' | transloco }}</h1>
+
+@if (!canApprove) {
+  <p class="muted lead">{{ 'approvals.noPermission' | transloco }}</p>
+} @else {
+  <div class="toolbar">
+    <p class="muted intro">
+      {{ 'approvals.intro' | transloco }}&ngsp;{{
+        (selected().size > maxBatch ? 'approvals.batchLimit' : 'approvals.selectHint')
+          | transloco: { max: maxBatch }
+      }}
+    </p>
+    <button
+      type="button"
+      class="btn btn-primary push"
+      [disabled]="busy() || loading() || selected().size === 0 || selected().size > maxBatch"
+      (click)="approveSelected()"
+    >
+      {{ 'approvals.approveSelected' | transloco: { count: selected().size } }}
+    </button>
+  </div>
+
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+  @if (batchLines().length > 0) {
+    <section class="card batch" role="status">
+      <h2>{{ 'approvals.batch.title' | transloco }}</h2>
+      <p>
+        {{ 'approvals.batch.summary' | transloco: { ok: batchOk(), total: batchLines().length } }}
+      </p>
+      <ul>
+        @for (line of batchLines(); track line.item.request.id) {
+          <li [attr.data-result]="line.item.request.id" [class.failed]="!line.approved">
+            {{ line.item.request.employeeName }}, {{ period(line.item) }}:
+            {{
+              (line.approved ? 'approvals.batch.ok' : 'approvals.batch.failed') | transloco
+            }}.&ngsp;{{ line.message }}
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="card" [attr.aria-busy]="loading() || busy()">
+    <div class="table-wrap">
+      <table class="request-table">
+        <thead>
+          <tr>
+            <th scope="col" class="select-cell">
+              <input
+                type="checkbox"
+                [attr.aria-label]="'approvals.selectAll' | transloco"
+                [checked]="allSelected()"
+                [disabled]="busy() || items().length === 0"
+                (change)="toggleAll()"
+              />
+            </th>
+            <th scope="col">{{ 'approvals.columns.employee' | transloco }}</th>
+            <th scope="col">{{ 'approvals.columns.request' | transloco }}</th>
+            <th scope="col" class="num">{{ 'approvals.columns.days' | transloco }}</th>
+            <th scope="col" class="num">{{ 'approvals.columns.actions' | transloco }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.request.id) {
+            <tr [attr.data-id]="item.request.id">
+              <td class="select-cell">
+                <input
+                  type="checkbox"
+                  [attr.aria-label]="
+                    'approvals.selectOne'
+                      | transloco: { name: item.request.employeeName, period: period(item) }
+                  "
+                  [checked]="selected().has(item.request.id)"
+                  [disabled]="busy()"
+                  (change)="toggle(item.request.id)"
+                />
+              </td>
+              <td class="person-cell">
+                {{ item.request.employeeName }}
+                <span class="muted">{{ item.request.employeeCode }}</span>
+                <span class="muted">{{ item.request.departmentName }}</span>
+              </td>
+              <td class="main-cell">
+                {{ item.request.leaveTypeName }}
+                <span class="period muted">{{ item.request | leavePeriod }}</span>
+                @if (item.request.reason; as text) {
+                  <span class="muted">{{ 'approvals.reason' | transloco: { text } }}</span>
+                }
+                <span class="step muted">{{
+                  'approvals.stepOf' | transloco: { step: item.currentStep, total: item.totalSteps }
+                }}</span>
+              </td>
+              <td class="num">{{ formatDays(item.request.totalDays) }}</td>
+              <td class="actions-cell">
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="busy() || loading()"
+                    (click)="approve(item)"
+                  >
+                    {{ 'approvals.approve' | transloco }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    [disabled]="busy() || loading()"
+                    (click)="openReject(item)"
+                  >
+                    {{ 'approvals.reject' | transloco }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="muted">
+                {{ (loading() ? 'approvals.loading' : 'approvals.empty') | transloco }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <dialog
+    #rejectDialog
+    class="card dialog"
+    aria-labelledby="reject-title"
+    (cancel)="rejecting.set(null)"
+  >
+    @if (rejecting(); as item) {
+      <form class="dialog-body" (submit)="$event.preventDefault(); reject()">
+        <h2 id="reject-title" class="lead">{{ 'approvals.rejectDialog.title' | transloco }}</h2>
+        <p class="lead">
+          {{
+            'approvals.rejectDialog.subject'
+              | transloco
+                : {
+                    name: item.request.employeeName,
+                    type: item.request.leaveTypeName,
+                    period: period(item),
+                    days: formatDays(item.request.totalDays),
+                  }
+          }}
+        </p>
+        <div class="field">
+          <label class="field-label" for="reject-reason">{{
+            'approvals.rejectDialog.reason' | transloco
+          }}</label>
+          <textarea
+            id="reject-reason"
+            rows="3"
+            [formControl]="reason"
+            [attr.aria-invalid]="reasonError() ? true : null"
+          ></textarea>
+          @if (reasonError(); as key) {
+            <span class="field-error">{{ key | transloco }}</span>
+          } @else {
+            <span class="muted">{{ 'approvals.rejectDialog.hint' | transloco }}</span>
+          }
+        </div>
+        @if (dialogError(); as message) {
+          <p class="alert" role="alert">{{ message }}</p>
+        }
+        <div class="dialog-actions">
+          <button type="button" class="btn" [disabled]="busy()" (click)="closeReject()">
+            {{ 'approvals.rejectDialog.cancel' | transloco }}
+          </button>
+          <button type="submit" class="btn btn-danger" [disabled]="busy()">
+            {{
+              (busy() ? 'approvals.rejectDialog.submitting' : 'approvals.rejectDialog.submit')
+                | transloco
+            }}
+          </button>
+        </div>
+      </form>
+    }
+  </dialog>
+}
