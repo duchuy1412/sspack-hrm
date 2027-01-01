@@ -27,6 +27,7 @@ import vn.sspack.hrm.platform.application.rbac.RbacViews.RoleSummary;
 import vn.sspack.hrm.platform.application.rbac.RbacViews.UpdateRoleCommand;
 import vn.sspack.hrm.platform.domain.auth.Permission;
 import vn.sspack.hrm.platform.domain.auth.Role;
+import vn.sspack.hrm.platform.infrastructure.persistence.ApprovalWorkflowRepository;
 import vn.sspack.hrm.platform.infrastructure.persistence.PermissionRepository;
 import vn.sspack.hrm.platform.infrastructure.persistence.RoleRepository;
 
@@ -42,12 +43,15 @@ public class RoleService {
 
     private final RoleRepository roles;
     private final PermissionRepository permissions;
+    private final ApprovalWorkflowRepository approvalWorkflows;
     private final AuditLogService audit;
     private final Clock clock;
 
-    public RoleService(RoleRepository roles, PermissionRepository permissions, AuditLogService audit, Clock clock) {
+    public RoleService(RoleRepository roles, PermissionRepository permissions,
+                       ApprovalWorkflowRepository approvalWorkflows, AuditLogService audit, Clock clock) {
         this.roles = roles;
         this.permissions = permissions;
+        this.approvalWorkflows = approvalWorkflows;
         this.audit = audit;
         this.clock = clock;
     }
@@ -108,6 +112,9 @@ public class RoleService {
     public void delete(Actor actor, long roleId) {
         Role role = load(actor.companyId(), roleId);
         role.ensureDeletable(roles.countAssignedUsers(role.getId()));
+        if (approvalWorkflows.existsByApproverRole(role.getId())) {
+            throw RbacErrors.roleUsedByApprovalWorkflow();
+        }
         Map<String, Object> before = snapshot(role);
         roles.delete(role);
         audit.record(actor.companyId(), actor.userId(), Action.DELETE, AuditEntity.ROLES, roleId, before, null,

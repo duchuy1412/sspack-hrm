@@ -74,6 +74,8 @@ public class SecurityConfig {
                         .hasAuthority("role:manage")
                         .requestMatchers("/api/v1/users", "/api/v1/users/**").hasAuthority("user:manage")
                         .requestMatchers("/api/v1/audit-logs", "/api/v1/audit-logs/**").hasAuthority("audit:read")
+                        .requestMatchers("/api/v1/approval-workflows", "/api/v1/approval-workflows/**")
+                        .hasAuthority("approval:configure")
                         .requestMatchers(HttpMethod.GET, "/api/v1/departments", "/api/v1/departments/**")
                         .hasAuthority("org:read")
                         .requestMatchers("/api/v1/departments", "/api/v1/departments/**").hasAuthority("org:manage")
@@ -89,6 +91,13 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/employees", "/api/v1/employees/**").hasAuthority("employee:manage")
                         // Hợp đồng của chính mình xem qua /employees/{id}/contracts; còn lại chỉ nhân sự
                         .requestMatchers("/api/v1/contracts", "/api/v1/contracts/**").hasAuthority("employee:manage")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/leave-types", "/api/v1/holidays")
+                        .hasAnyAuthority("leave:read", "leave:request", "leave:configure")
+                        .requestMatchers("/api/v1/leave-types", "/api/v1/leave-types/**", "/api/v1/holidays",
+                                "/api/v1/holidays/**").hasAuthority("leave:configure")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/leave-balances/me").hasAuthority("leave:request")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/leave-balances").hasAuthority("leave:read")
+                        .requestMatchers("/api/v1/leave-balances/**").hasAuthority("leave:configure")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(SecurityConfig::toAuthentication))
