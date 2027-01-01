@@ -42,6 +42,13 @@
   <p class="muted" aria-live="polite">{{ 'admin.loading' | transloco }}</p>
 } @else if (activeTab() === 'contracts' && employee(); as e) {
   <hrm-contracts-panel [employeeId]="e.id" [hireDate]="e.hireDate" [canManage]="e.editable" />
+} @else if (activeTab() === 'history' && employee(); as e) {
+  <hrm-history-panel
+    [employee]="e"
+    [departments]="departments()"
+    [positions]="positions()"
+    (recorded)="refresh()"
+  />
 } @else if (editable()) {
   <form class="profile" [formGroup]="form" (ngSubmit)="save()" novalidate>
     <section class="card group" aria-labelledby="group-work">

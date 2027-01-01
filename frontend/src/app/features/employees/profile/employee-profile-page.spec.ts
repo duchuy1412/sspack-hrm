@@ -10,7 +10,7 @@ import { FakeAuth } from '../../../../testing/fake-auth';
 import { AuthService } from '../../../core/auth/auth.service';
 import { todayIso } from '../../../shared/format/date';
 import { Employee } from '../employees.api';
-import { DEPARTMENTS, POSITIONS, contract, employee } from '../testing-data';
+import { DEPARTMENTS, POSITIONS, contract, employee, historyEntry } from '../testing-data';
 import { EmployeeProfilePage, birthDateValidator } from './employee-profile-page';
 
 describe('EmployeeProfilePage (EMP-01)', () => {
@@ -234,7 +234,11 @@ describe('EmployeeProfilePage (EMP-01)', () => {
   it('tab Hợp đồng: mở theo ?tab=contracts, quay lại tab hồ sơ vẫn giữ nội dung đang sửa dở', async () => {
     await open(11);
     const tabs = Array.from(host.querySelectorAll('.tab'));
-    expect(tabs.map((t) => t.textContent!.trim())).toEqual(['Hồ sơ', 'Hợp đồng']);
+    expect(tabs.map((t) => t.textContent!.trim())).toEqual([
+      'Hồ sơ',
+      'Hợp đồng',
+      'Quá trình công tác',
+    ]);
     expect(tabs[1].getAttribute('href')).toBe('/employees/11?tab=contracts');
     expect(tabs[0].getAttribute('aria-current')).toBe('page');
     set('emp-name', 'Đang sửa dở');
@@ -265,10 +269,50 @@ describe('EmployeeProfilePage (EMP-01)', () => {
   it('quản lý xem cấp dưới: không có tab Hợp đồng, không gọi API dù URL có ?tab=contracts', async () => {
     await open(11, employee({ editable: false, personalVisible: false }), 'contracts');
 
-    expect(host.querySelector('.tabs')).toBeNull();
+    expect(Array.from(host.querySelectorAll('.tab'), (t) => t.textContent!.trim())).toEqual([
+      'Hồ sơ',
+      'Quá trình công tác',
+    ]);
     expect(host.querySelector('hrm-contracts-panel')).toBeNull();
     expect(host.textContent).toContain('15/08/2021');
     http.expectNone('/api/v1/employees/11/contracts');
+  });
+
+  it('tab Quá trình công tác: ghi xong thì hồ sơ tải lại; đang sửa dở vẫn giữ, trừ phòng ban và chức danh', async () => {
+    HTMLDialogElement.prototype.showModal ??= () => undefined;
+    HTMLDialogElement.prototype.close ??= () => undefined;
+    const url = '/api/v1/employees/11/employment-histories';
+    await open(11);
+    set('emp-name', 'Đang sửa dở');
+    set('emp-department', '1');
+
+    fixture.componentRef.setInput('tab', 'history');
+    fixture.detectChanges();
+    http.expectOne(url).flush([historyEntry(1)]);
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('hrm-history-panel .btn-primary')!.click();
+    fixture.detectChanges();
+    set('history-type', 'PROMOTION');
+    set('history-position', '11');
+    host.querySelector('.history-form')!.dispatchEvent(new Event('submit'));
+    http.expectOne({ method: 'POST', url }).flush({ entry: historyEntry(2), profileUpdated: true });
+    http.expectOne({ method: 'GET', url }).flush([historyEntry(2), historyEntry(1)]);
+    http
+      .expectOne('/api/v1/employees/11')
+      .flush(employee({ positionId: 11, positionName: 'Quản đốc xưởng', version: 3 }));
+    fixture.detectChanges();
+    expect(host.querySelector('.page-header')!.textContent).toContain('Quản đốc xưởng');
+    expect(host.querySelector('hrm-history-panel .notice')!.textContent).toContain('Đã ghi nhận');
+
+    fixture.componentRef.setInput('tab', undefined);
+    fixture.detectChanges();
+    expect(value('emp-name')).toBe('Đang sửa dở');
+    expect(value('emp-department')).toBe('2');
+    expect(value('emp-position')).toBe('11');
+    submit();
+    const req = http.expectOne({ method: 'PUT', url: '/api/v1/employees/11' });
+    expect(req.request.body).toMatchObject({ version: 3, departmentId: 2, positionId: 11 });
+    req.flush(employee({ version: 4 }));
   });
 
   it('birthDateValidator: bỏ trống hợp lệ, ngày sinh ở tương lai không hợp lệ', () => {
