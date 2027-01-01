@@ -142,4 +142,23 @@ describe('Shell', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(host.querySelector('#sidebar')?.classList).toContain('open');
   });
+
+  it('PLT-05: có chuông thông báo ở thanh bên và thanh trên với id bảng khác nhau', () => {
+    auth.signInAs('EMPLOYEE');
+    const fixture = TestBed.createComponent(Shell);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const bells = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('hrm-notification-bell button.bell'),
+    );
+    expect(bells).toHaveLength(2);
+
+    const ids = bells.map((bell) => {
+      bell.click();
+      fixture.detectChanges();
+      return bell.getAttribute('aria-controls');
+    });
+    expect(new Set(ids).size).toBe(2);
+    expect(ids).not.toContain(null);
+  });
 });

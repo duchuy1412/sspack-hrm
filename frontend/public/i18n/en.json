@@ -612,7 +612,14 @@
     "title": "Approvals"
   },
   "notifications": {
-    "title": "Notifications"
+    "title": "Notifications",
+    "bellUnread": "Notifications, {{count}} unread",
+    "unread": "Unread:",
+    "markAllRead": "Mark all as read",
+    "empty": "You have no notifications.",
+    "loading": "Loading notifications…",
+    "loadError": "Could not load notifications.",
+    "retry": "Try again"
   },
   "dashboard": {
     "title": "Dashboard"

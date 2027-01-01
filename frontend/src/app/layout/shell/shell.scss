@@ -12,6 +12,8 @@ $mobile-breakpoint: 960px;
 .sidebar {
   position: sticky;
   top: 0;
+  // Bảng thông báo mở từ đây phải nằm trên vùng nội dung
+  z-index: 2;
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -22,8 +24,13 @@ $mobile-breakpoint: 960px;
   border-right: 1px solid var(--line);
 }
 
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .logo-link {
-  align-self: flex-start;
   margin-left: var(--space-2);
   border-radius: var(--radius-sm);
 }
@@ -190,6 +197,15 @@ $mobile-breakpoint: 960px;
   .topbar-mark {
     height: 28px;
     width: auto;
+  }
+
+  // Màn hình hẹp dùng chuông ở thanh trên, luôn nhìn thấy khi menu đóng
+  .topbar-bell {
+    margin-left: auto;
+  }
+
+  .sidebar-bell {
+    display: none;
   }
 
   .sidebar {

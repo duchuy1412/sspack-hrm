@@ -612,7 +612,14 @@
     "title": "Phê duyệt"
   },
   "notifications": {
-    "title": "Thông báo"
+    "title": "Thông báo",
+    "bellUnread": "Thông báo, {{count}} chưa đọc",
+    "unread": "Chưa đọc:",
+    "markAllRead": "Đánh dấu tất cả đã đọc",
+    "empty": "Bạn chưa có thông báo nào.",
+    "loading": "Đang tải thông báo…",
+    "loadError": "Không tải được thông báo.",
+    "retry": "Thử lại"
   },
   "dashboard": {
     "title": "Dashboard"
