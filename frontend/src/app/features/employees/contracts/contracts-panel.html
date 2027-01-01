@@ -48,8 +48,10 @@
           </td>
           <td>{{ 'employees.contracts.types.' + c.type | transloco }}</td>
           <td class="period">
-            {{ formatDate(c.startDate) }} –
-            {{ c.endDate ? formatDate(c.endDate) : ('employees.contracts.noEndDate' | transloco) }}
+            <span>{{ formatDate(c.startDate) }} –</span>&ngsp;
+            <span>{{
+              c.endDate ? formatDate(c.endDate) : ('employees.contracts.noEndDate' | transloco)
+            }}</span>
           </td>
           <td class="num money">{{ formatVnd(c.baseSalary) }}</td>
           <td class="num money">{{ formatVnd(c.insuranceSalary) || '—' }}</td>

@@ -4,12 +4,17 @@
   margin: 0;
 }
 
+// Tiêu đề và thời hạn được xuống dòng để cột trạng thái và thao tác không bị đẩy khuất
 table {
-  min-width: 860px;
+  min-width: 640px;
+}
+
+th {
+  white-space: normal;
 }
 
 td.number {
-  min-width: 140px;
+  min-width: 110px;
   font: var(--text-label);
 }
 
@@ -20,7 +25,7 @@ td.state .muted,
   margin-top: var(--space-1);
 }
 
-td.period,
+td.period span,
 td.money {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
