@@ -68,6 +68,12 @@ public class EmployeeRefService {
                 .map(EmployeeRefService::toRef).toList();
     }
 
+    /** Quản lý trực tiếp của nhân viên (PLT-06); rỗng nếu chưa khai báo. Người gọi tự xét {@code working}. */
+    @Transactional(readOnly = true)
+    public Optional<EmployeeRef> directManager(long companyId, long employeeId) {
+        return employees.findManagerOf(companyId, employeeId).map(EmployeeRefService::toRef);
+    }
+
     private static EmployeeRef toRef(Employee e) {
         return new EmployeeRef(e.getId(), e.getCode(), e.getFullName(), e.getDepartmentId(), e.getUserId(),
                 e.getHireDate(), EmployeeStatus.WORKING.contains(e.getStatus()));

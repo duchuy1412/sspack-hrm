@@ -19,6 +19,8 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
 
     Page<Role> findByCompanyId(Long companyId, Pageable pageable);
 
+    List<Role> findByCompanyIdOrderByName(Long companyId);
+
     List<Role> findByCompanyIdAndIdIn(Long companyId, Collection<Long> ids);
 
     @EntityGraph(attributePaths = "permissions")

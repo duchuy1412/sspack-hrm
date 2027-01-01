@@ -46,7 +46,7 @@ class MigrationIT {
                   AND table_name <> 'flyway_schema_history'
                 """, Integer.class);
 
-        assertThat(tables).isEqualTo(50);
+        assertThat(tables).isEqualTo(51);
     }
 
     @Test

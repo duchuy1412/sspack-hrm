@@ -10,7 +10,7 @@ export interface NavItem {
   readonly permissions: readonly string[];
 }
 
-/** Thứ tự và tên mục theo mockup "SS Pack HRM — Mockup" (artboard Sidebar), thêm mục Quản trị cho Admin. */
+/** Thứ tự và tên mục theo mockup "SS Pack HRM — Mockup" (artboard Sidebar), thêm mục Quản trị cho Admin và HR. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { path: 'dashboard', labelKey: 'nav.dashboard', permissions: ['dashboard:read'] },
   { path: 'employees', labelKey: 'nav.employees', permissions: ['employee:read'] },
@@ -40,7 +40,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     path: 'admin',
     labelKey: 'nav.admin',
-    permissions: ['role:manage', 'user:manage', 'audit:read'],
+    permissions: ['role:manage', 'user:manage', 'audit:read', 'approval:configure'],
   },
 ];
 

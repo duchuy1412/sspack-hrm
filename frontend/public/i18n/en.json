@@ -180,6 +180,7 @@
       }
     },
     "errors": {
+      "ROLE_USED_BY_APPROVAL_WORKFLOW": "This role is used by an approval workflow. Change the workflow approver before deleting it.",
       "generic": "The action could not be completed. Please try again.",
       "network": "Cannot reach the server. Check your connection and try again.",
       "FORBIDDEN": "You are not allowed to do this.",
@@ -603,7 +604,79 @@
     }
   },
   "approvalConfig": {
-    "title": "Approval workflows"
+    "title": "Approval workflows",
+    "intro": "Each request type goes through 1–3 approval steps. Changes apply only to requests submitted afterwards; pending requests keep the workflow they were submitted with.",
+    "columns": {
+      "requestType": "Request type",
+      "name": "Workflow name",
+      "steps": "Approval steps",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "requestTypes": {
+      "LEAVE": "Leave request",
+      "LEAVE_CANCEL": "Leave cancellation",
+      "ATTENDANCE_ADJUST": "Attendance correction",
+      "PROFILE_CHANGE": "Profile change",
+      "REQUISITION": "Job requisition"
+    },
+    "approverTypes": {
+      "DIRECT_MANAGER": "Direct manager",
+      "DEPARTMENT_HEAD": "Department head",
+      "ROLE": "By role",
+      "USER": "Specific account"
+    },
+    "approverHints": {
+      "DIRECT_MANAGER": "Falls back to the department head when no direct manager is set.",
+      "DEPARTMENT_HEAD": "Head of the requester's department, or of the nearest parent department.",
+      "ROLE": "One approval from anyone with this role is enough.",
+      "USER": "Only this account can approve."
+    },
+    "stepSummary": {
+      "ROLE": "Role: {{name}}",
+      "USER": "Account: {{name}}"
+    },
+    "status": {
+      "active": "On",
+      "inactive": "Off",
+      "unconfigured": "Not configured"
+    },
+    "configure": "Configure",
+    "saved": "Approval workflow saved: {{type}}.",
+    "dialog": {
+      "name": "Workflow name",
+      "active": "Turn on this workflow",
+      "activeHint": "When off, employees cannot submit this type of request.",
+      "steps": "Approval steps",
+      "stepsHint": "Requests start at step 1. Steps with no available approver are skipped.",
+      "step": "Step {{step}}",
+      "approver": "Approver",
+      "role": "Role",
+      "user": "Account",
+      "choose": "Choose…",
+      "add": "Add step",
+      "moveUp": "Up",
+      "moveDown": "Down",
+      "remove": "Remove step",
+      "added": "Step {{step}} added.",
+      "moved": "Moved to step {{step}}.",
+      "removed": "Step {{step}} removed."
+    },
+    "validation": {
+      "nameRequired": "Enter a workflow name",
+      "nameTooLong": "{{max}} characters at most",
+      "roleRequired": "Choose a role",
+      "userRequired": "Choose an active account"
+    },
+    "errors": {
+      "APPROVAL_NAME_INVALID": "Enter a workflow name ({{max}} characters at most).",
+      "APPROVAL_STEP_COUNT_INVALID": "A workflow must have 1 to {{max}} steps.",
+      "APPROVAL_STEP_ORDER_INVALID": "Step numbers must be consecutive, starting at 1.",
+      "APPROVAL_STEP_ROLE_REQUIRED": "Step {{step}}: choose an approving role.",
+      "APPROVAL_STEP_USER_REQUIRED": "Step {{step}}: choose an approving account.",
+      "APPROVAL_STEP_ROLE_UNKNOWN": "Step {{step}}: the role does not exist.",
+      "APPROVAL_STEP_USER_UNKNOWN": "Step {{step}}: the account does not exist or is no longer active."
+    }
   },
   "leave": {
     "title": "Leave"

@@ -34,11 +34,13 @@ public interface ApprovalGateway {
     long submit(RequestActor requester, ApprovalRequestType type, long referenceId);
 
     /**
-     * Duyệt hoặc từ chối cấp hiện tại. Người gọi phải là người duyệt của cấp đó (403 {@code APPROVAL_NOT_APPROVER});
+     * Duyệt hoặc từ chối cấp {@code expectedStep}, là cấp người duyệt đang nhìn thấy trên màn hình. Đơn đã sang cấp
+     * khác: 409 {@code APPROVAL_STEP_CHANGED}, nhờ vậy bấm đúp không duyệt luôn hai cấp. Người gọi phải là người duyệt của cấp đó (403 {@code APPROVAL_NOT_APPROVER});
      * đơn đã xong: 409 {@code APPROVAL_ALREADY_DECIDED}; từ chối thiếu lý do: 422 {@code APPROVAL_COMMENT_REQUIRED}.
      * Phát {@link ApprovalStepStarted} (còn cấp sau) hoặc {@link ApprovalCompleted}.
      */
-    void decide(RequestActor approver, ApprovalRequestType type, long referenceId, Decision decision, String comment);
+    void decide(RequestActor approver, ApprovalRequestType type, long referenceId, int expectedStep, Decision decision,
+                String comment);
 
     /** Người gửi rút đơn khi đang chờ duyệt (transaction MANDATORY). Không phát sự kiện. */
     void cancel(RequestActor requester, ApprovalRequestType type, long referenceId);
