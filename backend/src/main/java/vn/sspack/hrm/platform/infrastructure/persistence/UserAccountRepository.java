@@ -33,6 +33,8 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
             """)
     Page<UserAccount> search(@Param("companyId") Long companyId, @Param("q") String q, Pageable pageable);
 
+    boolean existsByIdAndCompanyId(Long id, Long companyId);
+
     @EntityGraph(attributePaths = {"roles", "roles.permissions"})
     Optional<UserAccount> findWithRolesByIdAndCompanyId(Long id, Long companyId);
 
