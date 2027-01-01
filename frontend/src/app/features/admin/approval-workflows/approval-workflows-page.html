@@ -1,0 +1,262 @@
+<p class="muted">{{ 'approvalConfig.intro' | transloco }}</p>
+
+@if (error(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+@if (savedType(); as type) {
+  <p class="notice" role="status">
+    {{
+      'approvalConfig.saved'
+        | transloco: { type: ('approvalConfig.requestTypes.' + type | transloco) }
+    }}
+  </p>
+}
+
+<section class="card table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'approvalConfig.columns.requestType' | transloco }}</th>
+        <th scope="col">{{ 'approvalConfig.columns.name' | transloco }}</th>
+        <th scope="col">{{ 'approvalConfig.columns.steps' | transloco }}</th>
+        <th scope="col">{{ 'approvalConfig.columns.status' | transloco }}</th>
+        <th scope="col">
+          <span class="visually-hidden">{{ 'approvalConfig.columns.actions' | transloco }}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (workflow of workflows(); track workflow.requestType) {
+        <tr>
+          <td>{{ 'approvalConfig.requestTypes.' + workflow.requestType | transloco }}</td>
+          <td>{{ workflow.name ?? '—' }}</td>
+          <td>
+            @if (workflow.steps.length > 0) {
+              <ol class="step-list">
+                @for (step of workflow.steps; track step.stepOrder) {
+                  <li>{{ summary(step) }}</li>
+                }
+              </ol>
+            } @else {
+              —
+            }
+          </td>
+          <td>
+            <span class="chip" [class.chip-brand]="workflow.active">
+              {{
+                'approvalConfig.status.' +
+                  (!workflow.configured ? 'unconfigured' : workflow.active ? 'active' : 'inactive')
+                  | transloco
+              }}
+            </span>
+          </td>
+          <td class="row-action">
+            <button type="button" class="link-button" (click)="open(workflow)">
+              {{ 'approvalConfig.configure' | transloco }}
+              <span class="visually-hidden">{{
+                'approvalConfig.requestTypes.' + workflow.requestType | transloco
+              }}</span>
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="muted">
+            @if (loading()) {
+              {{ 'admin.loading' | transloco }}
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<dialog #dialog class="dialog card" aria-labelledby="workflow-title" (cancel)="close()">
+  @if (editing(); as workflow) {
+    <form class="dialog-body" [formGroup]="form" (ngSubmit)="save()">
+      <h2 id="workflow-title" class="heading">
+        {{ 'approvalConfig.requestTypes.' + workflow.requestType | transloco }}
+      </h2>
+
+      @let name = form.controls.name;
+      @let nameInvalid = name.touched && name.invalid;
+      <div class="field">
+        <label class="field-label" for="workflow-name">{{
+          'approvalConfig.dialog.name' | transloco
+        }}</label>
+        <input
+          id="workflow-name"
+          type="text"
+          formControlName="name"
+          [attr.aria-invalid]="nameInvalid"
+          [attr.aria-describedby]="nameInvalid ? 'workflow-name-error' : null"
+        />
+        @if (nameInvalid) {
+          <p id="workflow-name-error" class="field-error">
+            {{
+              (name.hasError('maxlength')
+                ? 'approvalConfig.validation.nameTooLong'
+                : 'approvalConfig.validation.nameRequired'
+              ) | transloco: { max: nameMax }
+            }}
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="check">
+          <input type="checkbox" formControlName="active" aria-describedby="workflow-active-hint" />
+          {{ 'approvalConfig.dialog.active' | transloco }}
+        </label>
+        <p id="workflow-active-hint" class="muted">
+          {{ 'approvalConfig.dialog.activeHint' | transloco }}
+        </p>
+      </div>
+
+      <div class="field" formArrayName="steps">
+        <h3 class="field-label">{{ 'approvalConfig.dialog.steps' | transloco }}</h3>
+        <p class="muted">{{ 'approvalConfig.dialog.stepsHint' | transloco }}</p>
+
+        @for (step of steps.controls; track step; let i = $index, first = $first, last = $last) {
+          @let type = step.controls.approverType.value;
+          @let targetInvalid = step.touched && step.invalid;
+          <fieldset class="step" [formGroupName]="i">
+            <legend class="field-label">
+              {{ 'approvalConfig.dialog.step' | transloco: { step: i + 1 } }}
+            </legend>
+            <div class="step-fields">
+              <div class="field">
+                <label class="field-label" [attr.for]="'step-type-' + i">{{
+                  'approvalConfig.dialog.approver' | transloco
+                }}</label>
+                <select
+                  [id]="'step-type-' + i"
+                  formControlName="approverType"
+                  [attr.aria-describedby]="'step-hint-' + i"
+                >
+                  @for (option of approverTypes; track option) {
+                    <option [value]="option">
+                      {{ 'approvalConfig.approverTypes.' + option | transloco }}
+                    </option>
+                  }
+                </select>
+              </div>
+
+              @if (type === 'ROLE') {
+                <div class="field">
+                  <label class="field-label" [attr.for]="'step-role-' + i">{{
+                    'approvalConfig.dialog.role' | transloco
+                  }}</label>
+                  <select
+                    [id]="'step-role-' + i"
+                    formControlName="roleId"
+                    [attr.aria-invalid]="targetInvalid"
+                    [attr.aria-describedby]="targetInvalid ? 'step-error-' + i : null"
+                  >
+                    <option [ngValue]="null">
+                      {{ 'approvalConfig.dialog.choose' | transloco }}
+                    </option>
+                    @for (role of options().roles; track role.id) {
+                      <option [ngValue]="role.id">{{ role.name }}</option>
+                    }
+                  </select>
+                </div>
+              } @else if (type === 'USER') {
+                <div class="field">
+                  <label class="field-label" [attr.for]="'step-user-' + i">{{
+                    'approvalConfig.dialog.user' | transloco
+                  }}</label>
+                  <select
+                    [id]="'step-user-' + i"
+                    formControlName="userId"
+                    [attr.aria-invalid]="targetInvalid"
+                    [attr.aria-describedby]="targetInvalid ? 'step-error-' + i : null"
+                  >
+                    <option [ngValue]="null">
+                      {{ 'approvalConfig.dialog.choose' | transloco }}
+                    </option>
+                    @for (user of options().users; track user.id) {
+                      <option [ngValue]="user.id">{{ user.email }}</option>
+                    }
+                  </select>
+                </div>
+              }
+            </div>
+            <p [id]="'step-hint-' + i" class="muted">
+              {{ 'approvalConfig.approverHints.' + type | transloco }}
+            </p>
+            @if (targetInvalid) {
+              <p [id]="'step-error-' + i" class="field-error">
+                {{
+                  (type === 'ROLE'
+                    ? 'approvalConfig.validation.roleRequired'
+                    : 'approvalConfig.validation.userRequired'
+                  ) | transloco
+                }}
+              </p>
+            }
+
+            @let stepLabel = 'approvalConfig.dialog.step' | transloco: { step: i + 1 };
+            <div class="step-actions">
+              <button
+                type="button"
+                class="btn"
+                [id]="'step-up-' + i"
+                [disabled]="first"
+                (click)="moveStep(i, -1)"
+              >
+                {{ 'approvalConfig.dialog.moveUp' | transloco }}
+                <span class="visually-hidden">{{ stepLabel }}</span>
+              </button>
+              <button
+                type="button"
+                class="btn"
+                [id]="'step-down-' + i"
+                [disabled]="last"
+                (click)="moveStep(i, 1)"
+              >
+                {{ 'approvalConfig.dialog.moveDown' | transloco }}
+                <span class="visually-hidden">{{ stepLabel }}</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger"
+                [id]="'step-remove-' + i"
+                [disabled]="steps.length === 1"
+                (click)="removeStep(i)"
+              >
+                {{ 'approvalConfig.dialog.remove' | transloco }}
+                <span class="visually-hidden">{{ stepLabel }}</span>
+              </button>
+            </div>
+          </fieldset>
+        }
+
+        <button
+          type="button"
+          id="step-add"
+          class="btn add-step"
+          [disabled]="steps.length >= maxSteps"
+          (click)="addStep()"
+        >
+          {{ 'approvalConfig.dialog.add' | transloco }}
+        </button>
+        <p class="visually-hidden" aria-live="polite">{{ announcement() }}</p>
+      </div>
+
+      @if (dialogError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+
+      <div class="dialog-actions">
+        <button type="button" class="btn" (click)="close()">
+          {{ 'admin.cancel' | transloco }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ (saving() ? 'admin.saving' : 'admin.save') | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>

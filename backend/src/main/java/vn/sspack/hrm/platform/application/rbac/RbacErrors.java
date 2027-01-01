@@ -38,6 +38,11 @@ final class RbacErrors {
                 Map.of("roleIds", List.copyOf(ids)));
     }
 
+    static ApiException roleUsedByApprovalWorkflow() {
+        return new ApiException(HttpStatus.CONFLICT, "ROLE_USED_BY_APPROVAL_WORKFLOW",
+                "Vai trò đang là người duyệt trong luồng phê duyệt. Hãy đổi cấu hình luồng trước khi xóa.");
+    }
+
     /** Client gửi {@code version} cũ: người khác đã sửa sau khi client tải dữ liệu. */
     static ApiException staleVersion() {
         return new ApiException(HttpStatus.CONFLICT, "CONCURRENT_MODIFICATION",
