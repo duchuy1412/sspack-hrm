@@ -20,6 +20,9 @@
     }}</span>
   </button>
   <img src="brand/ss-pack-mark.svg" alt="SS Pack" class="topbar-mark" />
+  @if (auth.user()) {
+    <hrm-notification-bell class="topbar-bell" panelId="notifications-topbar" />
+  }
 </header>
 
 @if (menuOpen()) {
@@ -32,9 +35,14 @@
   [class.open]="menuOpen()"
   [attr.aria-label]="'nav.label' | transloco"
 >
-  <a routerLink="/" class="logo-link" (click)="closeMenu()">
-    <img src="brand/ss-pack-logo.svg" alt="SS Pack" class="logo" />
-  </a>
+  <div class="sidebar-head">
+    <a routerLink="/" class="logo-link" (click)="closeMenu()">
+      <img src="brand/ss-pack-logo.svg" alt="SS Pack" class="logo" />
+    </a>
+    @if (auth.user()) {
+      <hrm-notification-bell class="sidebar-bell" panelId="notifications-sidebar" />
+    }
+  </div>
 
   <ul class="nav-list">
     @for (item of navItems(); track item.path) {

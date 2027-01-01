@@ -1,0 +1,174 @@
+$mobile-breakpoint: 960px;
+
+:host {
+  display: inline-flex;
+}
+
+.bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--surface-100);
+  }
+}
+
+.badge {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+  color: var(--surface-raised);
+  font: var(--text-caption);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+// position: fixed để không bị thanh bên (overflow-y: auto) cắt; đặt cạnh thanh bên rộng 248px
+.panel {
+  position: fixed;
+  top: var(--space-2);
+  left: calc(248px + var(--space-2));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  max-width: calc(100vw - 2 * var(--space-2));
+  max-height: min(560px, calc(100vh - 2 * var(--space-2)));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+@media (max-width: $mobile-breakpoint) {
+  // Dưới thanh trên cao 56px
+  .panel {
+    top: calc(56px + var(--space-1));
+    left: auto;
+    right: var(--space-2);
+    max-height: calc(100vh - 56px - var(--space-4));
+  }
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--line);
+
+  h2 {
+    font: var(--text-subheading);
+  }
+}
+
+.text-button {
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--brand-strong);
+  font: var(--text-label);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-100);
+  }
+}
+
+.panel-body {
+  overflow-y: auto;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li + li {
+    border-top: 1px solid var(--line);
+  }
+}
+
+.item {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 12px var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: var(--text-body);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-100);
+  }
+
+  // Vùng cuộn cắt viền nằm ngoài
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 7px;
+  border-radius: var(--radius-pill);
+}
+
+.unread {
+  .dot {
+    background: var(--brand-strong);
+  }
+
+  .item-title {
+    font-weight: 600;
+  }
+}
+
+.item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item-body {
+  color: var(--ink-muted);
+  white-space: pre-line;
+}
+
+.item-time {
+  margin-top: var(--space-1);
+  color: var(--ink-muted);
+  font: var(--text-caption);
+}
+
+.message {
+  padding: var(--space-6) var(--space-4);
+  color: var(--ink-muted);
+  text-align: center;
+}
