@@ -9,7 +9,7 @@ import { FakeAuth } from '../../../../testing/fake-auth';
 import { AuthService } from '../../../core/auth/auth.service';
 import { OrgChartPage } from './org-chart-page';
 import { ChartDepartment } from './org-chart.models';
-import { CHART, member } from './org-chart.models.spec';
+import { CHART, member } from './testing-data';
 
 describe('OrgChartPage (ORG-03)', () => {
   let fixture: ComponentFixture<OrgChartPage>;
