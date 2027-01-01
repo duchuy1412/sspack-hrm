@@ -11,7 +11,15 @@ public enum AuditEntity {
     DEPARTMENTS("departments"),
     JOB_GRADES("job_grades"),
     POSITIONS("positions"),
-    EMPLOYEES("employees");
+    EMPLOYEES("employees"),
+    APPROVAL_WORKFLOWS("approval_workflows"),
+    APPROVAL_REQUESTS("approval_requests"),
+    HOLIDAYS("holidays"),
+    LEAVE_TYPES("leave_types"),
+    LEAVE_BALANCES("leave_balances"),
+    LEAVE_REQUESTS("leave_requests"),
+    CONTRACTS("contracts"),
+    EMPLOYMENT_HISTORIES("employment_histories");
 
     private final String table;
 

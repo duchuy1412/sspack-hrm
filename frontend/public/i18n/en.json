@@ -248,7 +248,15 @@
     "departments": "Departments",
     "job_grades": "Job grades",
     "positions": "Positions",
-    "employees": "Employees"
+    "employees": "Employees",
+    "approval_workflows": "Approval workflows",
+    "approval_requests": "Approval requests",
+    "holidays": "Holidays",
+    "leave_types": "Leave types",
+    "leave_balances": "Leave balances",
+    "leave_requests": "Leave requests",
+    "contracts": "Contracts",
+    "employment_histories": "Employment history"
   },
   "org": {
     "title": "Organization",
@@ -593,5 +601,20 @@
       "EMPLOYEE_POSITION_INACTIVE": "The position is inactive. Choose another position.",
       "EMPLOYEE_OUT_OF_SCOPE": "The department is outside the data scope you manage."
     }
+  },
+  "approvalConfig": {
+    "title": "Approval workflows"
+  },
+  "leave": {
+    "title": "Leave"
+  },
+  "approvals": {
+    "title": "Approvals"
+  },
+  "notifications": {
+    "title": "Notifications"
+  },
+  "dashboard": {
+    "title": "Dashboard"
   }
 }

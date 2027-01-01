@@ -12,6 +12,14 @@ export const AUDIT_ENTITIES = [
   'job_grades',
   'positions',
   'employees',
+  'approval_workflows',
+  'approval_requests',
+  'holidays',
+  'leave_types',
+  'leave_balances',
+  'leave_requests',
+  'contracts',
+  'employment_histories',
 ] as const;
 
 export type JsonValue =
