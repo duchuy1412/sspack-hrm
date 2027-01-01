@@ -1,11 +1,9 @@
 import { Routes } from '@angular/router';
 
-/** Route của phân hệ "approvals", được lazy-load từ app.routes.ts. Thêm trang thật khi làm user story tương ứng. */
+/** Route của phân hệ Phê duyệt, lazy-load từ app.routes.ts. LEV-03: đơn nghỉ chờ tôi duyệt. */
 export default [
   {
     path: '',
-    loadComponent: () =>
-      import('../../shared/ui/module-placeholder/module-placeholder').then((m) => m.ModulePlaceholder),
-    data: { titleKey: 'nav.approvals' },
+    loadComponent: () => import('./leave-approvals-page').then((m) => m.LeaveApprovalsPage),
   },
 ] satisfies Routes;

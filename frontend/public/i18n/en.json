@@ -770,6 +770,7 @@
   "leave": {
     "title": "Leave",
     "tabs": {
+      "myRequests": "My requests",
       "myBalance": "My balance",
       "types": "Leave types",
       "holidays": "Holidays",
@@ -909,6 +910,82 @@
       "copied": "{{count}} days copied, {{existing}} already there.",
       "manual": "Enter by hand: {{names}}."
     },
+    "requests": {
+      "intro": "Only working days count: weekends and holidays are not deducted. Two requests cannot share a day.",
+      "create": "New request",
+      "empty": "You have no leave requests yet.",
+      "total": "{{count}} requests",
+      "balanceOf": "Leave balance {{year}}",
+      "columns": {
+        "request": "Request",
+        "days": "Days",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "sentAt": "Sent at {{at}}",
+      "status": {
+        "DRAFT": "Draft",
+        "PENDING": "Pending",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected",
+        "CANCELLED": "Withdrawn",
+        "CANCEL_PENDING": "Cancellation pending"
+      },
+      "dayPart": {
+        "FULL": "Full day",
+        "MORNING": "Morning",
+        "AFTERNOON": "Afternoon"
+      },
+      "showProgress": "Progress",
+      "hideProgress": "Hide progress",
+      "cancel": "Withdraw",
+      "confirmCancel": "Withdraw the leave request {{period}}? Held days are returned immediately.",
+      "cancelled": "Withdrew the leave request {{period}}.",
+      "reason": "Reason: {{text}}",
+      "progress": {
+        "title": "Approval progress",
+        "step": "Step {{step}}",
+        "APPROVE": "Approved",
+        "REJECT": "Rejected",
+        "waiting": "Waiting",
+        "upcoming": "Not started",
+        "stopped": "No longer needed",
+        "approvers": "Approvers: {{names}}",
+        "comment": "Note: {{text}}",
+        "empty": "This request has no approval progress."
+      },
+      "form": {
+        "title": "New leave request",
+        "type": "Leave type",
+        "choose": "Choose a leave type",
+        "maxDays": "At most {{days}} days per request.",
+        "startDate": "From",
+        "endDate": "To",
+        "dayPart": "Part of day",
+        "startHalf": "First day",
+        "endHalf": "Last day",
+        "reason": "Reason (optional)",
+        "reasonHint": "Approvers and HR can see the reason. Notifications and emails do not include it.",
+        "submit": "Send request",
+        "submitting": "Sending…",
+        "close": "Close",
+        "calculating": "Calculating leave days…",
+        "total": "Leave days: {{days}}",
+        "weekends": "{{count}} weekend days not counted.",
+        "holidays": "Holidays not counted: {{dates}}.",
+        "zero": "This period only has weekends or holidays, so no request is needed.",
+        "shortage": "Not enough leave: {{days}} days short. Shorten the request or choose another type.",
+        "noBalance": "This type does not use the leave balance.",
+        "validation": {
+          "leaveTypeId": "Choose a leave type",
+          "startDate": "Choose a start date",
+          "endDate": "Choose an end date",
+          "range": "End date must be on or after the start date",
+          "reason": "Reason must be at most 1000 characters"
+        }
+      },
+      "sent": "Sent the leave request {{period}} ({{days}} days)."
+    },
     "errors": {
       "LEAVE_TYPE_CODE_EXISTS": "This leave type code already exists.",
       "LEAVE_TYPE_CODE_INVALID": "Invalid leave type code.",
@@ -920,12 +997,72 @@
       "HOLIDAY_NOT_FOUND": "Holiday not found.",
       "HOLIDAY_SOURCE_EMPTY": "The previous year has no holidays to copy.",
       "LEAVE_YEAR_INVALID": "Year must be between 2000 and 2100.",
-      "LEAVE_EMPLOYEE_NOT_LINKED": "Your account is not linked to an employee profile, so there is no leave balance.",
-      "LEAVE_CLOSE_YEAR_INVALID": "Only the current leave year ({{currentYear}}) can be closed."
+      "LEAVE_EMPLOYEE_NOT_LINKED": "Your account is not linked to an employee profile, so there is no leave balance and you cannot request leave.",
+      "LEAVE_CLOSE_YEAR_INVALID": "Only the current leave year ({{currentYear}}) can be closed.",
+      "LEAVE_EMPLOYEE_NOT_WORKING": "Your employment has ended, so you cannot request leave.",
+      "LEAVE_TYPE_INACTIVE": "This leave type is turned off. Choose another one.",
+      "LEAVE_RANGE_INVALID": "End date must be on or after the start date.",
+      "LEAVE_RANGE_TOO_LONG": "A request can span at most {{maxDays}} days. Check the year.",
+      "LEAVE_TOO_FAR_IN_PAST": "Leave can only start within the last {{maxDays}} days.",
+      "LEAVE_BEFORE_HIRE_DATE": "Leave cannot start before your hire date.",
+      "LEAVE_NO_WORKING_DAY": "This period only has weekends or holidays, so no request is needed.",
+      "LEAVE_MAX_DAYS_EXCEEDED": "The number of days exceeds the limit per request for this leave type.",
+      "LEAVE_BALANCE_INSUFFICIENT": "Not enough leave balance for this request.",
+      "LEAVE_REQUEST_OVERLAP": "You already have a pending or approved request in this period.",
+      "LEAVE_REQUEST_NOT_PENDING": "This request is no longer pending.",
+      "LEAVE_REQUEST_NOT_FOUND": "Leave request not found."
     }
   },
   "approvals": {
-    "title": "Approvals"
+    "title": "Approvals",
+    "intro": "Leave requests waiting for you, oldest first.",
+    "loading": "Loading…",
+    "empty": "Nothing is waiting for your approval.",
+    "noPermission": "This page only has leave requests for now, and you do not have permission to approve them.",
+    "columns": {
+      "employee": "Employee",
+      "request": "Request",
+      "days": "Days",
+      "actions": "Actions"
+    },
+    "selectAll": "Select all",
+    "selectOne": "Select the request of {{name}}, {{period}}",
+    "stepOf": "Step {{step}}/{{total}}",
+    "reason": "Reason: {{text}}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveSelected": "Approve {{count}} selected",
+    "selectHint": "Select several requests to approve them together.",
+    "batchLimit": "At most {{max}} requests at a time.",
+    "confirmBatch": "Approve {{count}} selected requests?",
+    "approved": "Approved the leave request of {{name}}, {{period}}.",
+    "rejected": "Rejected the leave request of {{name}}, {{period}}.",
+    "batch": {
+      "title": "Approval results",
+      "summary": "Approved {{ok}}/{{total}} requests.",
+      "ok": "Approved",
+      "failed": "Not approved"
+    },
+    "rejectDialog": {
+      "title": "Reject leave request",
+      "subject": "{{name}}: {{type}}, {{period}} ({{days}} days)",
+      "reason": "Reason for rejection",
+      "hint": "The requester can see this reason.",
+      "required": "Enter a reason for rejection",
+      "maxlength": "Reason must be at most 1000 characters",
+      "submit": "Reject request",
+      "submitting": "Sending…",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "APPROVAL_STEP_CHANGED": "The request has moved to another step, so nothing was done. The list has been reloaded.",
+      "APPROVAL_ALREADY_DECIDED": "The request was already decided or withdrawn.",
+      "APPROVAL_NOT_APPROVER": "You are not an approver of this step.",
+      "APPROVAL_COMMENT_REQUIRED": "Enter a reason for rejection.",
+      "APPROVAL_REQUEST_NOT_FOUND": "Request not found in the approval workflow.",
+      "APPROVAL_NO_APPROVER": "Nobody can approve your request yet. Please contact HR.",
+      "APPROVAL_WORKFLOW_INACTIVE": "The leave approval workflow is turned off. Please contact HR."
+    }
   },
   "notifications": {
     "title": "Notifications",

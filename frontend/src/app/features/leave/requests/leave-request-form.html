@@ -1,0 +1,142 @@
+<form class="card form-card" [formGroup]="form" (ngSubmit)="submit()">
+  <h2>{{ 'leave.requests.form.title' | transloco }}</h2>
+  <div class="form-grid">
+    <div class="field">
+      <label class="field-label" for="leave-type">{{
+        'leave.requests.form.type' | transloco
+      }}</label>
+      <select
+        id="leave-type"
+        formControlName="leaveTypeId"
+        [attr.aria-invalid]="invalid('leaveTypeId') ? true : null"
+      >
+        <option [ngValue]="null">{{ 'leave.requests.form.choose' | transloco }}</option>
+        @for (type of types(); track type.id) {
+          <option [ngValue]="type.id">{{ type.name }}</option>
+        }
+      </select>
+      @if (invalid('leaveTypeId')) {
+        <span class="field-error">{{
+          'leave.requests.form.validation.leaveTypeId' | transloco
+        }}</span>
+      } @else if (selectedType()?.maxDaysPerRequest; as max) {
+        <span class="muted">{{
+          'leave.requests.form.maxDays' | transloco: { days: formatDays(max) }
+        }}</span>
+      }
+    </div>
+    <div class="field">
+      <label class="field-label" for="leave-start">{{
+        'leave.requests.form.startDate' | transloco
+      }}</label>
+      <input
+        id="leave-start"
+        type="date"
+        formControlName="startDate"
+        [attr.aria-invalid]="invalid('startDate') ? true : null"
+      />
+      @if (invalid('startDate')) {
+        <span class="field-error">{{
+          'leave.requests.form.validation.startDate' | transloco
+        }}</span>
+      }
+    </div>
+    <div class="field">
+      <label class="field-label" for="leave-end">{{
+        'leave.requests.form.endDate' | transloco
+      }}</label>
+      <input
+        id="leave-end"
+        type="date"
+        formControlName="endDate"
+        [attr.aria-invalid]="invalid('endDate') || rangeInvalid() ? true : null"
+      />
+      @if (invalid('endDate')) {
+        <span class="field-error">{{ 'leave.requests.form.validation.endDate' | transloco }}</span>
+      } @else if (rangeInvalid()) {
+        <span class="field-error">{{ 'leave.requests.form.validation.range' | transloco }}</span>
+      }
+    </div>
+    <div class="field">
+      <label class="field-label" for="leave-start-half">{{
+        (multiDay() ? 'leave.requests.form.startHalf' : 'leave.requests.form.dayPart') | transloco
+      }}</label>
+      <select id="leave-start-half" formControlName="startHalf">
+        @for (part of startParts(); track part) {
+          <option [value]="part">{{ 'leave.requests.dayPart.' + part | transloco }}</option>
+        }
+      </select>
+    </div>
+    @if (multiDay()) {
+      <div class="field">
+        <label class="field-label" for="leave-end-half">{{
+          'leave.requests.form.endHalf' | transloco
+        }}</label>
+        <select id="leave-end-half" formControlName="endHalf">
+          @for (part of endParts; track part) {
+            <option [value]="part">{{ 'leave.requests.dayPart.' + part | transloco }}</option>
+          }
+        </select>
+      </div>
+    }
+  </div>
+  <div class="field">
+    <label class="field-label" for="leave-reason">{{
+      'leave.requests.form.reason' | transloco
+    }}</label>
+    <textarea
+      id="leave-reason"
+      rows="2"
+      formControlName="reason"
+      [attr.aria-invalid]="invalid('reason') ? true : null"
+    ></textarea>
+    @if (invalid('reason')) {
+      <span class="field-error">{{ 'leave.requests.form.validation.reason' | transloco }}</span>
+    } @else {
+      <span class="muted">{{ 'leave.requests.form.reasonHint' | transloco }}</span>
+    }
+  </div>
+
+  <div class="preview" aria-live="polite">
+    @if (previewing()) {
+      <p class="muted">{{ 'leave.requests.form.calculating' | transloco }}</p>
+    }
+    @if (preview(); as p) {
+      @if (p.totalDays > 0) {
+        <p class="total">
+          {{ 'leave.requests.form.total' | transloco: { days: formatDays(p.totalDays) } }}
+        </p>
+      } @else {
+        <p class="alert">{{ 'leave.requests.form.zero' | transloco }}</p>
+      }
+      @if (weekends() > 0) {
+        <p class="muted">
+          {{ 'leave.requests.form.weekends' | transloco: { count: weekends() } }}
+        </p>
+      }
+      @if (holidays(); as dates) {
+        <p class="muted">{{ 'leave.requests.form.holidays' | transloco: { dates } }}</p>
+      }
+      @if (!p.deductBalance) {
+        <p class="muted">{{ 'leave.requests.form.noBalance' | transloco }}</p>
+      }
+      @if (p.shortageDays > 0) {
+        <p class="alert">
+          {{ 'leave.requests.form.shortage' | transloco: { days: formatDays(p.shortageDays) } }}
+        </p>
+      }
+    }
+  </div>
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+
+  <div class="form-actions">
+    <button type="button" class="btn" [disabled]="busy()" (click)="closed.emit()">
+      {{ 'leave.requests.form.close' | transloco }}
+    </button>
+    <button type="submit" class="btn btn-primary" [disabled]="!canSubmit()">
+      {{ (busy() ? 'leave.requests.form.submitting' : 'leave.requests.form.submit') | transloco }}
+    </button>
+  </div>
+</form>

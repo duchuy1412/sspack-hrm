@@ -18,18 +18,22 @@ describe('Khung phân hệ Nghỉ phép', () => {
     return { tabs, home };
   }
 
-  it('nhân viên chỉ thấy quỹ phép của mình và vào thẳng trang đó', async () => {
+  it('nhân viên thấy đơn và quỹ phép của mình, vào thẳng trang đơn', async () => {
     expect(await open('EMPLOYEE')).toEqual({
-      tabs: ['Quỹ phép của tôi'],
-      home: '/leave/my-balance',
+      tabs: ['Đơn của tôi', 'Quỹ phép của tôi'],
+      home: '/leave/requests',
     });
   });
 
-  it('HR kiêm nhân viên thấy đủ tab, mặc định vào Loại nghỉ', async () => {
+  it('HR kiêm nhân viên thấy đủ tab, mặc định vào đơn của mình', async () => {
     expect(await open('HR', 'EMPLOYEE')).toEqual({
-      tabs: ['Quỹ phép của tôi', 'Loại nghỉ', 'Ngày lễ', 'Quỹ phép nhân viên'],
-      home: '/leave/types',
+      tabs: ['Đơn của tôi', 'Quỹ phép của tôi', 'Loại nghỉ', 'Ngày lễ', 'Quỹ phép nhân viên'],
+      home: '/leave/requests',
     });
+  });
+
+  it('HR không có vai trò nhân viên vào Loại nghỉ', async () => {
+    expect((await open('HR')).home).toBe('/leave/types');
   });
 
   it('người chỉ có quyền xem vào danh sách quỹ trong phạm vi của mình', async () => {

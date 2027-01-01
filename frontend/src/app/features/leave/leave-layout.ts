@@ -12,6 +12,7 @@ interface LeaveTab {
 
 /** Tab theo thứ tự hiển thị; người dùng chỉ thấy tab mình có quyền. */
 export const LEAVE_TABS: readonly LeaveTab[] = [
+  { path: 'requests', labelKey: 'leave.tabs.myRequests', permission: 'leave:request' },
   { path: 'my-balance', labelKey: 'leave.tabs.myBalance', permission: 'leave:request' },
   { path: 'types', labelKey: 'leave.tabs.types', permission: 'leave:configure' },
   { path: 'holidays', labelKey: 'leave.tabs.holidays', permission: 'leave:configure' },

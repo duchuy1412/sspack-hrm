@@ -770,6 +770,7 @@
   "leave": {
     "title": "Nghỉ phép",
     "tabs": {
+      "myRequests": "Đơn của tôi",
       "myBalance": "Quỹ phép của tôi",
       "types": "Loại nghỉ",
       "holidays": "Ngày lễ",
@@ -909,6 +910,82 @@
       "copied": "Đã sao chép {{count}} ngày, {{existing}} ngày đã có sẵn.",
       "manual": "Cần nhập tay: {{names}}."
     },
+    "requests": {
+      "intro": "Chỉ tính ngày làm việc: cuối tuần và ngày lễ không trừ phép. Hai đơn không được chung một ngày.",
+      "create": "Tạo đơn nghỉ",
+      "empty": "Bạn chưa có đơn nghỉ nào.",
+      "total": "{{count}} đơn",
+      "balanceOf": "Quỹ phép năm {{year}}",
+      "columns": {
+        "request": "Đơn nghỉ",
+        "days": "Số ngày",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "sentAt": "Gửi lúc {{at}}",
+      "status": {
+        "DRAFT": "Nháp",
+        "PENDING": "Chờ duyệt",
+        "APPROVED": "Đã duyệt",
+        "REJECTED": "Từ chối",
+        "CANCELLED": "Đã rút",
+        "CANCEL_PENDING": "Chờ duyệt hủy"
+      },
+      "dayPart": {
+        "FULL": "Cả ngày",
+        "MORNING": "Buổi sáng",
+        "AFTERNOON": "Buổi chiều"
+      },
+      "showProgress": "Tiến trình",
+      "hideProgress": "Ẩn tiến trình",
+      "cancel": "Rút đơn",
+      "confirmCancel": "Rút đơn nghỉ {{period}}? Số ngày phép đang giữ được trả lại ngay.",
+      "cancelled": "Đã rút đơn nghỉ {{period}}.",
+      "reason": "Lý do nghỉ: {{text}}",
+      "progress": {
+        "title": "Tiến trình duyệt",
+        "step": "Cấp {{step}}",
+        "APPROVE": "Đã duyệt",
+        "REJECT": "Từ chối",
+        "waiting": "Đang chờ",
+        "upcoming": "Chưa tới lượt",
+        "stopped": "Không duyệt nữa",
+        "approvers": "Người duyệt: {{names}}",
+        "comment": "Ghi chú: {{text}}",
+        "empty": "Đơn không có tiến trình duyệt."
+      },
+      "form": {
+        "title": "Tạo đơn nghỉ",
+        "type": "Loại nghỉ",
+        "choose": "Chọn loại nghỉ",
+        "maxDays": "Tối đa {{days}} ngày mỗi đơn.",
+        "startDate": "Từ ngày",
+        "endDate": "Đến ngày",
+        "dayPart": "Buổi nghỉ",
+        "startHalf": "Ngày đầu",
+        "endHalf": "Ngày cuối",
+        "reason": "Lý do (không bắt buộc)",
+        "reasonHint": "Người duyệt và nhân sự xem được lý do. Thông báo và email không kèm lý do.",
+        "submit": "Gửi đơn",
+        "submitting": "Đang gửi…",
+        "close": "Đóng",
+        "calculating": "Đang tính số ngày nghỉ…",
+        "total": "Số ngày nghỉ: {{days}} ngày",
+        "weekends": "Không tính {{count}} ngày cuối tuần.",
+        "holidays": "Không tính ngày lễ: {{dates}}.",
+        "zero": "Khoảng này chỉ có cuối tuần hoặc ngày lễ nên không cần gửi đơn.",
+        "shortage": "Vượt quỹ phép: còn thiếu {{days}} ngày. Hãy rút ngắn đơn hoặc chọn loại nghỉ khác.",
+        "noBalance": "Loại này không trừ quỹ phép.",
+        "validation": {
+          "leaveTypeId": "Vui lòng chọn loại nghỉ",
+          "startDate": "Vui lòng chọn ngày bắt đầu",
+          "endDate": "Vui lòng chọn ngày kết thúc",
+          "range": "Ngày kết thúc phải sau hoặc trùng ngày bắt đầu",
+          "reason": "Lý do tối đa 1000 ký tự"
+        }
+      },
+      "sent": "Đã gửi đơn nghỉ {{period}} ({{days}} ngày)."
+    },
     "errors": {
       "LEAVE_TYPE_CODE_EXISTS": "Mã loại nghỉ đã tồn tại.",
       "LEAVE_TYPE_CODE_INVALID": "Mã loại nghỉ không hợp lệ.",
@@ -920,12 +997,72 @@
       "HOLIDAY_NOT_FOUND": "Không tìm thấy ngày lễ.",
       "HOLIDAY_SOURCE_EMPTY": "Năm trước chưa có ngày lễ nào để sao chép.",
       "LEAVE_YEAR_INVALID": "Năm phải trong khoảng 2000–2100.",
-      "LEAVE_EMPLOYEE_NOT_LINKED": "Tài khoản của bạn chưa gắn với hồ sơ nhân viên nên chưa có quỹ phép.",
-      "LEAVE_CLOSE_YEAR_INVALID": "Chỉ chốt được quỹ phép của năm hiện tại ({{currentYear}})."
+      "LEAVE_EMPLOYEE_NOT_LINKED": "Tài khoản của bạn chưa gắn với hồ sơ nhân viên nên chưa có quỹ phép và chưa gửi được đơn nghỉ.",
+      "LEAVE_CLOSE_YEAR_INVALID": "Chỉ chốt được quỹ phép của năm hiện tại ({{currentYear}}).",
+      "LEAVE_EMPLOYEE_NOT_WORKING": "Hồ sơ của bạn đã nghỉ việc nên không gửi được đơn nghỉ.",
+      "LEAVE_TYPE_INACTIVE": "Loại nghỉ này đã tắt. Vui lòng chọn loại khác.",
+      "LEAVE_RANGE_INVALID": "Ngày kết thúc phải sau hoặc trùng ngày bắt đầu.",
+      "LEAVE_RANGE_TOO_LONG": "Một đơn nghỉ kéo dài tối đa {{maxDays}} ngày. Vui lòng kiểm tra lại năm.",
+      "LEAVE_TOO_FAR_IN_PAST": "Chỉ khai được đơn nghỉ bắt đầu trong vòng {{maxDays}} ngày trước.",
+      "LEAVE_BEFORE_HIRE_DATE": "Ngày nghỉ không được trước ngày vào làm.",
+      "LEAVE_NO_WORKING_DAY": "Khoảng đã chọn chỉ có cuối tuần hoặc ngày lễ nên không cần gửi đơn.",
+      "LEAVE_MAX_DAYS_EXCEEDED": "Số ngày nghỉ vượt mức tối đa mỗi đơn của loại nghỉ này.",
+      "LEAVE_BALANCE_INSUFFICIENT": "Quỹ phép không đủ cho đơn này.",
+      "LEAVE_REQUEST_OVERLAP": "Bạn đã có đơn nghỉ chờ duyệt hoặc đã duyệt trong khoảng ngày này.",
+      "LEAVE_REQUEST_NOT_PENDING": "Đơn nghỉ không còn chờ duyệt.",
+      "LEAVE_REQUEST_NOT_FOUND": "Không tìm thấy đơn nghỉ."
     }
   },
   "approvals": {
-    "title": "Phê duyệt"
+    "title": "Phê duyệt",
+    "intro": "Đơn nghỉ đang chờ bạn duyệt, đơn cũ nhất trước.",
+    "loading": "Đang tải…",
+    "empty": "Không có đơn nào chờ bạn duyệt.",
+    "noPermission": "Hiện trang này chỉ có đơn nghỉ và bạn không có quyền duyệt đơn nghỉ.",
+    "columns": {
+      "employee": "Nhân viên",
+      "request": "Đơn nghỉ",
+      "days": "Số ngày",
+      "actions": "Thao tác"
+    },
+    "selectAll": "Chọn tất cả",
+    "selectOne": "Chọn đơn của {{name}}, {{period}}",
+    "stepOf": "Cấp {{step}}/{{total}}",
+    "reason": "Lý do: {{text}}",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "approveSelected": "Duyệt {{count}} đơn đã chọn",
+    "selectHint": "Chọn nhiều đơn để duyệt cùng lúc.",
+    "batchLimit": "Mỗi lần duyệt tối đa {{max}} đơn.",
+    "confirmBatch": "Duyệt {{count}} đơn đã chọn?",
+    "approved": "Đã duyệt đơn nghỉ của {{name}}, {{period}}.",
+    "rejected": "Đã từ chối đơn nghỉ của {{name}}, {{period}}.",
+    "batch": {
+      "title": "Kết quả duyệt",
+      "summary": "Đã duyệt {{ok}}/{{total}} đơn.",
+      "ok": "Đã duyệt",
+      "failed": "Chưa duyệt"
+    },
+    "rejectDialog": {
+      "title": "Từ chối đơn nghỉ",
+      "subject": "{{name}}: {{type}}, {{period}} ({{days}} ngày)",
+      "reason": "Lý do từ chối",
+      "hint": "Người gửi xem được lý do này.",
+      "required": "Vui lòng nhập lý do từ chối",
+      "maxlength": "Lý do tối đa 1000 ký tự",
+      "submit": "Từ chối đơn",
+      "submitting": "Đang gửi…",
+      "cancel": "Hủy"
+    },
+    "errors": {
+      "APPROVAL_STEP_CHANGED": "Đơn đã sang cấp duyệt khác nên thao tác chưa được thực hiện. Danh sách đã được tải lại.",
+      "APPROVAL_ALREADY_DECIDED": "Đơn đã có kết quả hoặc đã được rút.",
+      "APPROVAL_NOT_APPROVER": "Bạn không phải người duyệt của cấp này.",
+      "APPROVAL_COMMENT_REQUIRED": "Vui lòng nhập lý do từ chối.",
+      "APPROVAL_REQUEST_NOT_FOUND": "Không tìm thấy đơn trong luồng phê duyệt.",
+      "APPROVAL_NO_APPROVER": "Chưa có ai duyệt được đơn của bạn. Vui lòng liên hệ nhân sự.",
+      "APPROVAL_WORKFLOW_INACTIVE": "Luồng duyệt đơn nghỉ đang tắt. Vui lòng liên hệ nhân sự."
+    }
   },
   "notifications": {
     "title": "Thông báo",

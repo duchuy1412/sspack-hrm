@@ -1,0 +1,111 @@
+// Kiểu của đơn nghỉ, dùng chung cho "Đơn của tôi" và trang Phê duyệt. Bảng gộp cột để hiện đủ nút ở vùng ~720px.
+
+.lead {
+  margin: 0;
+}
+
+.request-table {
+  th {
+    white-space: normal;
+  }
+
+  th,
+  td {
+    padding: 12px;
+  }
+
+  td.main-cell {
+    min-width: 180px;
+    overflow-wrap: anywhere;
+  }
+
+  // Không áp vào chính ô bảng: display block làm ô mất colspan
+  td .muted {
+    display: block;
+  }
+
+  td.actions-cell {
+    width: 1%;
+    text-align: right;
+  }
+
+  .row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .row-actions {
+      flex-wrap: wrap;
+    }
+  }
+}
+
+// Trạng thái luôn có chữ, màu chỉ để nhìn nhanh
+.chip[data-status='PENDING'],
+.chip[data-status='CANCEL_PENDING'] {
+  color: var(--warning);
+}
+
+.chip[data-status='APPROVED'] {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.chip[data-status='REJECTED'] {
+  color: var(--danger);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-title {
+  font: var(--text-label);
+}
+
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+
+  h2 {
+    margin: 0;
+    font: var(--text-heading);
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  p {
+    margin: 0;
+  }
+
+  .total {
+    font: var(--text-subheading);
+  }
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
