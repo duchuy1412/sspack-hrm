@@ -248,7 +248,15 @@
     "departments": "Phòng ban",
     "job_grades": "Cấp bậc",
     "positions": "Chức danh",
-    "employees": "Nhân viên"
+    "employees": "Nhân viên",
+    "approval_workflows": "Luồng phê duyệt",
+    "approval_requests": "Đơn phê duyệt",
+    "holidays": "Ngày lễ",
+    "leave_types": "Loại nghỉ",
+    "leave_balances": "Quỹ phép",
+    "leave_requests": "Đơn nghỉ",
+    "contracts": "Hợp đồng",
+    "employment_histories": "Quá trình công tác"
   },
   "org": {
     "title": "Cơ cấu tổ chức",
@@ -593,5 +601,20 @@
       "EMPLOYEE_POSITION_INACTIVE": "Chức danh đã ngừng hoạt động. Hãy chọn chức danh khác.",
       "EMPLOYEE_OUT_OF_SCOPE": "Phòng ban nằm ngoài phạm vi dữ liệu bạn được quản lý."
     }
+  },
+  "approvalConfig": {
+    "title": "Luồng phê duyệt"
+  },
+  "leave": {
+    "title": "Nghỉ phép"
+  },
+  "approvals": {
+    "title": "Phê duyệt"
+  },
+  "notifications": {
+    "title": "Thông báo"
+  },
+  "dashboard": {
+    "title": "Dashboard"
   }
 }

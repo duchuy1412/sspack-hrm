@@ -22,6 +22,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
 
     List<Employee> findByCompanyIdAndIdIn(Long companyId, Collection<Long> ids);
 
+    List<Employee> findByCompanyIdAndUserIdIn(Long companyId, Collection<Long> userIds);
+
     boolean existsByCompanyIdAndCode(Long companyId, String code);
 
     boolean existsByCompanyIdAndCodeAndIdNot(Long companyId, String code, Long id);
