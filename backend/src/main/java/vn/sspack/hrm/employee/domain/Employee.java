@@ -144,6 +144,42 @@ public class Employee {
         updatedBy = actorUserId;
     }
 
+    /** Chuyển sang phòng ban khác (EMP-03); false nếu đang ở đúng phòng ban đó. */
+    public boolean moveTo(long newDepartmentId, boolean active, Long actorUserId, OffsetDateTime now) {
+        requireDepartmentAssignable(newDepartmentId, active);
+        if (Objects.equals(departmentId, newDepartmentId)) {
+            return false;
+        }
+        departmentId = newDepartmentId;
+        updatedAt = now;
+        updatedBy = actorUserId;
+        return true;
+    }
+
+    /** Nhận chức danh khác (EMP-03); false nếu đang giữ đúng chức danh đó. */
+    public boolean appointTo(long newPositionId, boolean active, Long actorUserId, OffsetDateTime now) {
+        requirePositionAssignable(newPositionId, active);
+        if (Objects.equals(positionId, newPositionId)) {
+            return false;
+        }
+        positionId = newPositionId;
+        updatedAt = now;
+        updatedBy = actorUserId;
+        return true;
+    }
+
+    private void requireDepartmentAssignable(long newDepartmentId, boolean active) {
+        if (!Objects.equals(departmentId, newDepartmentId) && !active) {
+            throw EmployeeRuleException.departmentInactive();
+        }
+    }
+
+    private void requirePositionAssignable(long newPositionId, boolean active) {
+        if (!Objects.equals(positionId, newPositionId) && !active) {
+            throw EmployeeRuleException.positionInactive();
+        }
+    }
+
     /** Trạng thái chọn được khi sửa hồ sơ đang ở {@code current}. */
     public static Set<EmployeeStatus> allowedOnUpdate(EmployeeStatus current) {
         return current.isLeft() ? Set.of(current) : EmployeeStatus.WORKING;
@@ -169,12 +205,8 @@ public class Employee {
                 throw EmployeeRuleException.phoneInvalid();
             }
         }
-        if (!Objects.equals(departmentId, placement.departmentId()) && !placement.departmentActive()) {
-            throw EmployeeRuleException.departmentInactive();
-        }
-        if (!Objects.equals(positionId, placement.positionId()) && !placement.positionActive()) {
-            throw EmployeeRuleException.positionInactive();
-        }
+        requireDepartmentAssignable(placement.departmentId(), placement.departmentActive());
+        requirePositionAssignable(placement.positionId(), placement.positionActive());
         code = normalizedCode;
         fullName = name;
         gender = p.gender();

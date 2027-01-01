@@ -8,6 +8,8 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -23,6 +25,7 @@ import vn.sspack.hrm.employee.domain.Employee;
 import vn.sspack.hrm.employee.domain.Employee.Placement;
 import vn.sspack.hrm.employee.domain.Employee.Profile;
 import vn.sspack.hrm.employee.domain.EmployeeStatus;
+import vn.sspack.hrm.employee.domain.EmploymentHistory;
 import vn.sspack.hrm.employee.domain.Gender;
 import vn.sspack.hrm.employee.infrastructure.persistence.EmployeeRepository;
 import vn.sspack.hrm.employee.infrastructure.persistence.EmployeeSpecifications;
@@ -39,6 +42,8 @@ import vn.sspack.hrm.shared.error.ApiException;
  * EMP-01 (phần lõi): HR tạo và sửa hồ sơ nhân viên gồm thông tin cá nhân, liên hệ, công việc. Mọi lần đọc đều
  * lọc theo phạm vi dữ liệu của người xem ({@link EmployeeAccess}); thông tin cá nhân (ngày sinh, email cá nhân,
  * điện thoại, địa chỉ) chỉ trả cho người có quyền sửa hồ sơ hoặc chính chủ.
+ *
+ * <p>Tạo hồ sơ và đổi phòng ban, chức danh ở đây cũng sinh dòng quá trình công tác (EMP-03).
  */
 @Service
 public class EmployeeService {
@@ -49,14 +54,16 @@ public class EmployeeService {
     private final EmployeeRepository employees;
     private final EmployeeAccess access;
     private final OrgDirectory org;
+    private final EmploymentHistoryRecorder history;
     private final AuditLogService audit;
     private final Clock clock;
 
     public EmployeeService(EmployeeRepository employees, EmployeeAccess access, OrgDirectory org,
-                           AuditLogService audit, Clock clock) {
+                           EmploymentHistoryRecorder history, AuditLogService audit, Clock clock) {
         this.employees = employees;
         this.access = access;
         this.org = org;
+        this.history = history;
         this.audit = audit;
         this.clock = clock;
     }
@@ -150,6 +157,7 @@ public class EmployeeService {
         employee = save(employee);
         audit.record(actor.companyId(), actor.userId(), Action.CREATE, AuditEntity.EMPLOYEES, employee.getId(), null,
                 snapshot(employee), actor.ipAddress());
+        history.append(actor, EmploymentHistory.hire(employee, actor.userId(), now()));
         return detail(employee, new Viewer(actor.companyId(), actor.userId(), canManage), visibility);
     }
 
@@ -157,18 +165,23 @@ public class EmployeeService {
     public EmployeeDetail update(RequestActor actor, boolean canManage, long id, UpdateCommand command) {
         Visibility visibility = access.resolve(actor.companyId(), actor.userId());
         Employee employee = loadVisible(actor.companyId(), id, visibility);
-        if (employee.getVersion() != command.version()) {
-            throw new ApiException(HttpStatus.CONFLICT, "CONCURRENT_MODIFICATION",
-                    "Hồ sơ vừa được người khác sửa. Hãy tải lại trang rồi thử lại.");
-        }
+        requireVersion(employee, command.version());
         Placement placement = placement(actor.companyId(), command.data(), visibility);
         // Kiểm trùng trước khi sửa entity: truy vấn sau khi sửa sẽ làm Hibernate flush sớm.
         checkUnique(actor.companyId(), command.data(), id);
         Map<String, Object> before = snapshot(employee);
+        Long oldDepartment = employee.getDepartmentId();
+        Long oldPosition = employee.getPositionId();
         employee.update(profile(command.data()), placement, today(), actor.userId(), now());
         employee = save(employee);
         audit.record(actor.companyId(), actor.userId(), Action.UPDATE, AuditEntity.EMPLOYEES, id, before,
                 snapshot(employee), actor.ipAddress());
+        boolean departmentChanged = !Objects.equals(oldDepartment, employee.getDepartmentId());
+        boolean positionChanged = !Objects.equals(oldPosition, employee.getPositionId());
+        if (departmentChanged || positionChanged) {
+            history.append(actor, EmploymentHistory.profileEdit(employee, departmentChanged, positionChanged,
+                    today(), actor.userId(), now()));
+        }
         return detail(employee, new Viewer(actor.companyId(), actor.userId(), canManage), visibility);
     }
 
@@ -192,17 +205,32 @@ public class EmployeeService {
 
     /** Khóa phòng ban (chống ngừng hoạt động cùng lúc) và kiểm phòng ban nằm trong phạm vi của người ghi. */
     private Placement placement(long companyId, SaveCommand command, Visibility visibility) {
-        DepartmentRef department = org.lockDepartment(companyId, command.departmentId())
-                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "EMPLOYEE_DEPARTMENT_NOT_FOUND",
-                        "Không tìm thấy phòng ban."));
+        DepartmentRef department = requireDepartment(org.lockDepartment(companyId, command.departmentId()),
+                visibility);
+        PositionRef position = requirePosition(org.position(companyId, command.positionId()));
+        return new Placement(department.id(), department.active(), position.id(), position.active());
+    }
+
+    static void requireVersion(Employee employee, int version) {
+        if (employee.getVersion() != version) {
+            throw new ApiException(HttpStatus.CONFLICT, "CONCURRENT_MODIFICATION",
+                    "Hồ sơ vừa được người khác sửa. Hãy tải lại trang rồi thử lại.");
+        }
+    }
+
+    static DepartmentRef requireDepartment(Optional<DepartmentRef> found, Visibility visibility) {
+        DepartmentRef department = found.orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST,
+                "EMPLOYEE_DEPARTMENT_NOT_FOUND", "Không tìm thấy phòng ban."));
         if (!visibility.coversDepartment(department.id())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "EMPLOYEE_OUT_OF_SCOPE",
                     "Phòng ban nằm ngoài phạm vi dữ liệu bạn được quản lý.");
         }
-        PositionRef position = org.position(companyId, command.positionId())
-                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "EMPLOYEE_POSITION_NOT_FOUND",
-                        "Không tìm thấy chức danh."));
-        return new Placement(department.id(), department.active(), position.id(), position.active());
+        return department;
+    }
+
+    static PositionRef requirePosition(Optional<PositionRef> found) {
+        return found.orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "EMPLOYEE_POSITION_NOT_FOUND",
+                "Không tìm thấy chức danh."));
     }
 
     private void checkUnique(long companyId, SaveCommand command, Long id) {
@@ -258,7 +286,7 @@ public class EmployeeService {
                 c.phone(), c.address(), c.hireDate(), c.status());
     }
 
-    private static Map<String, Object> snapshot(Employee e) {
+    static Map<String, Object> snapshot(Employee e) {
         Map<String, Object> value = new LinkedHashMap<>();
         value.put("code", e.getCode());
         value.put("fullName", e.getFullName());
@@ -289,7 +317,7 @@ public class EmployeeService {
         return ref == null ? null : ref.name();
     }
 
-    private static ApiException notFound() {
+    static ApiException notFound() {
         return new ApiException(HttpStatus.NOT_FOUND, "EMPLOYEE_NOT_FOUND", "Không tìm thấy nhân viên.");
     }
 
