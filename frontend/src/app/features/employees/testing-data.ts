@@ -1,5 +1,6 @@
 import { Department } from '../org/departments/department.models';
 import { Position } from '../org/org-catalog.api';
+import { Contract, ExpiringContract } from './contracts/contracts.api';
 import { Employee, EmployeeSummary } from './employees.api';
 
 /** Dữ liệu hư cấu dùng chung cho spec của phân hệ Nhân viên. */
@@ -97,6 +98,46 @@ export function employee(extra: Partial<Employee> = {}): Employee {
     allowedStatuses: ['PROBATION', 'ACTIVE', 'ON_LEAVE'],
     version: 2,
     updatedAt: '2026-11-09T09:00:00+07:00',
+    ...extra,
+  };
+}
+
+export function contract(id: number, extra: Partial<Contract> = {}): Contract {
+  return {
+    id,
+    employeeId: 11,
+    contractNo: `HD-${id}`,
+    type: 'FIXED_TERM',
+    startDate: '2025-08-15',
+    endDate: '2027-08-14',
+    baseSalary: 18450000,
+    insuranceSalary: null,
+    signedDate: null,
+    terminatedOn: null,
+    status: 'ACTIVE',
+    daysLeft: 200,
+    editable: false,
+    terminable: true,
+    version: 1,
+    updatedAt: '2026-11-09T09:00:00+07:00',
+    ...extra,
+  };
+}
+
+export function expiringContract(
+  contractId: number,
+  extra: Partial<ExpiringContract> = {},
+): ExpiringContract {
+  return {
+    contractId,
+    contractNo: `HD-${contractId}`,
+    type: 'FIXED_TERM',
+    endDate: '2026-11-21',
+    daysLeft: 12,
+    employeeId: 100 + contractId,
+    employeeCode: `SP0${contractId}`,
+    employeeName: `Nhân viên ${contractId}`,
+    departmentName: 'Xưởng In',
     ...extra,
   };
 }

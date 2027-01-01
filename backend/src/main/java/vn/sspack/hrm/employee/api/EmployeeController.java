@@ -108,7 +108,7 @@ public class EmployeeController {
         return mapper.toResponse(service.update(RequestActor.of(jwt, http), true, id, mapper.toCommand(request)));
     }
 
-    private static Viewer viewer(Jwt jwt, Authentication auth) {
+    static Viewer viewer(Jwt jwt, Authentication auth) {
         boolean canManage = auth.getAuthorities().stream().anyMatch(a -> MANAGE.equals(a.getAuthority()));
         return new Viewer(RequestActor.companyId(jwt), Long.parseLong(jwt.getSubject()), canManage);
     }

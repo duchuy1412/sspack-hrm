@@ -1,0 +1,111 @@
+// Tab Hợp đồng trong hồ sơ nhân viên (EMP-02). Thành phần chung ở page-shared.scss.
+
+.toolbar h2 {
+  margin: 0;
+}
+
+// Tiêu đề và thời hạn được xuống dòng để cột trạng thái và thao tác không bị đẩy khuất
+table {
+  min-width: 640px;
+}
+
+th {
+  white-space: normal;
+}
+
+td.number {
+  min-width: 110px;
+  font: var(--text-label);
+}
+
+td.number .muted,
+td.state .muted,
+.expiring {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+td.period span,
+td.money {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.expiring {
+  color: var(--warning);
+  font: var(--text-label);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+}
+
+.link-button {
+  white-space: nowrap;
+
+  &.danger {
+    color: var(--danger);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.dialog {
+  width: min(600px, calc(100vw - 2 * var(--space-4)));
+  padding: 0;
+  color: var(--ink);
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--ink) 40%, transparent);
+  }
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+input[type='date'] {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: var(--text-body);
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+}
+
+.money-input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

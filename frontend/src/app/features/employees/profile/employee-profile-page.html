@@ -23,8 +23,25 @@
   <p class="alert" role="alert">{{ message }}</p>
 }
 
+@if (tabs().length > 1) {
+  <nav class="tabs" [attr.aria-label]="'employees.tabs.label' | transloco">
+    @for (t of tabs(); track t) {
+      <a
+        class="tab"
+        [class.active]="t === activeTab()"
+        [attr.aria-current]="t === activeTab() ? 'page' : null"
+        [routerLink]="['/employees', id()]"
+        [queryParams]="t === 'profile' ? {} : { tab: t }"
+        >{{ 'employees.tabs.' + t | transloco }}</a
+      >
+    }
+  </nav>
+}
+
 @if (loading()) {
   <p class="muted" aria-live="polite">{{ 'admin.loading' | transloco }}</p>
+} @else if (activeTab() === 'contracts' && employee(); as e) {
+  <hrm-contracts-panel [employeeId]="e.id" [hireDate]="e.hireDate" [canManage]="e.editable" />
 } @else if (editable()) {
   <form class="profile" [formGroup]="form" (ngSubmit)="save()" novalidate>
     <section class="card group" aria-labelledby="group-work">

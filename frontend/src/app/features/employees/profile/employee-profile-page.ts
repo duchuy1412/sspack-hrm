@@ -24,6 +24,7 @@ import { formatDate, todayIso } from '../../../shared/format/date';
 import { RbacErrorMessages } from '../../admin/rbac.api';
 import { DepartmentsApi } from '../../org/departments/departments.api';
 import { OrgCatalogApi, Position } from '../../org/org-catalog.api';
+import { ContractsPanel } from '../contracts/contracts-panel';
 import {
   CREATE_STATUSES,
   Employee,
@@ -58,6 +59,9 @@ export const birthDateValidator: ValidatorFn = (
   return null;
 };
 
+/** Tab của trang hồ sơ, theo `?tab=` trong URL. Thêm tab: thêm khóa ở đây, điều kiện ở `tabs`, nhánh ở template. */
+export type ProfileTab = 'profile' | 'contracts';
+
 type Field =
   | 'code'
   | 'fullName'
@@ -79,7 +83,7 @@ type Field =
  */
 @Component({
   selector: 'hrm-employee-profile-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, ContractsPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: [
     '../../../shared/ui/page-shared.scss',
@@ -91,6 +95,8 @@ type Field =
 export class EmployeeProfilePage {
   /** Id trong URL; không có khi tạo mới (`/employees/new`). */
   readonly id = input<string>();
+  /** Tab đang mở (`?tab=contracts`); thiếu hoặc không được xem thì về tab hồ sơ. */
+  readonly tab = input<string>();
 
   private readonly api = inject(EmployeesApi);
   private readonly departmentsApi = inject(DepartmentsApi);
@@ -117,6 +123,14 @@ export class EmployeeProfilePage {
   /** Hiện biểu mẫu khi tạo mới hoặc khi được sửa; còn lại hiện dạng chỉ xem. */
   protected readonly editable = computed(
     () => this.isNew() || (this.employee()?.editable ?? false),
+  );
+
+  /** Hợp đồng có lương: cùng người xem với thông tin cá nhân (nhân sự và chính chủ), server cũng chặn. */
+  protected readonly tabs = computed<ProfileTab[]>(() =>
+    this.employee()?.personalVisible ? ['profile', 'contracts'] : ['profile'],
+  );
+  protected readonly activeTab = computed<ProfileTab>(
+    () => this.tabs().find((t) => t === this.tab()) ?? 'profile',
   );
 
   /** Phòng ban chọn được: đang hoạt động, cộng phòng ban hiện tại của hồ sơ (dù đã ngừng). */
