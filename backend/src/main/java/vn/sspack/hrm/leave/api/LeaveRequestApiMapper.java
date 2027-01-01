@@ -2,11 +2,15 @@ package vn.sspack.hrm.leave.api;
 
 import org.mapstruct.Mapper;
 
+import vn.sspack.hrm.leave.api.LeaveRequestDtos.BatchItem;
+import vn.sspack.hrm.leave.api.LeaveRequestDtos.BatchItemResponse;
 import vn.sspack.hrm.leave.api.LeaveRequestDtos.LeavePreviewResponse;
 import vn.sspack.hrm.leave.api.LeaveRequestDtos.LeaveRequestDetailResponse;
 import vn.sspack.hrm.leave.api.LeaveRequestDtos.LeaveRequestResponse;
+import vn.sspack.hrm.leave.api.LeaveRequestDtos.PendingLeaveResponse;
 import vn.sspack.hrm.leave.api.LeaveRequestDtos.PreviewLeaveRequest;
 import vn.sspack.hrm.leave.api.LeaveRequestDtos.SubmitLeaveRequest;
+import vn.sspack.hrm.leave.application.LeaveApprovalService;
 import vn.sspack.hrm.leave.application.LeaveRequestService;
 import vn.sspack.hrm.leave.application.LeaveRequestViews;
 import vn.sspack.hrm.leave.domain.LeaveRequest.Period;
@@ -24,4 +28,10 @@ public interface LeaveRequestApiMapper {
     LeaveRequestResponse toResponse(LeaveRequestViews.LeaveRequestView view);
 
     LeaveRequestDetailResponse toResponse(LeaveRequestService.LeaveRequestDetail detail);
+
+    PendingLeaveResponse toResponse(LeaveApprovalService.PendingLeaveView view);
+
+    LeaveApprovalService.ApproveCommand toCommand(BatchItem item);
+
+    BatchItemResponse toResponse(LeaveApprovalService.BatchItemResult result);
 }
