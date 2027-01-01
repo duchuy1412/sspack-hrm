@@ -1,0 +1,179 @@
+<div class="toolbar">
+  <p class="muted intro">{{ 'leave.requests.intro' | transloco }}</p>
+  @if (!creating()) {
+    <button type="button" class="btn btn-primary push" (click)="openForm()">
+      {{ 'leave.requests.create' | transloco }}
+    </button>
+  }
+</div>
+
+@if (error(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="notice" role="status">{{ message }}</p>
+}
+
+@if (balance(); as b) {
+  <dl class="stats" [attr.aria-label]="'leave.requests.balanceOf' | transloco: { year }">
+    <div class="card stat main" data-stat="available">
+      <dt>{{ 'leave.balances.available' | transloco }}</dt>
+      <dd>{{ formatDays(b.availableDays) }}</dd>
+      <dd class="muted">{{ 'leave.requests.balanceOf' | transloco: { year } }}</dd>
+    </div>
+    <div class="card stat" data-stat="pending">
+      <dt>{{ 'leave.balances.pending' | transloco }}</dt>
+      <dd>{{ formatDays(b.pendingDays) }}</dd>
+    </div>
+    <div class="card stat" data-stat="used">
+      <dt>{{ 'leave.balances.used' | transloco }}</dt>
+      <dd>{{ formatDays(b.usedDays) }}</dd>
+    </div>
+  </dl>
+}
+
+@if (creating()) {
+  <hrm-leave-request-form
+    [types]="types()"
+    (sent)="onSent($event)"
+    (closed)="creating.set(false)"
+  />
+}
+
+<section class="card" [attr.aria-busy]="loading() || busy()">
+  <div class="table-wrap">
+    <table class="request-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'leave.requests.columns.request' | transloco }}</th>
+          <th scope="col" class="num">{{ 'leave.requests.columns.days' | transloco }}</th>
+          <th scope="col">{{ 'leave.requests.columns.status' | transloco }}</th>
+          <th scope="col" class="num">{{ 'leave.requests.columns.actions' | transloco }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.id) {
+          <tr [attr.data-id]="r.id">
+            <td class="main-cell">
+              {{ r.leaveTypeName }}
+              <span class="period muted">{{ r | leavePeriod }}</span>
+              <span class="muted">{{
+                'leave.requests.sentAt'
+                  | transloco: { at: (r.createdAt | date: 'dd/MM/yyyy HH:mm' : '+0700') }
+              }}</span>
+            </td>
+            <td class="num">{{ formatDays(r.totalDays) }}</td>
+            <td>
+              <span class="chip" [attr.data-status]="r.status">{{
+                'leave.requests.status.' + r.status | transloco
+              }}</span>
+            </td>
+            <td class="actions-cell">
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="btn"
+                  [attr.aria-expanded]="openId() === r.id"
+                  (click)="toggle(r)"
+                >
+                  {{
+                    (openId() === r.id
+                      ? 'leave.requests.hideProgress'
+                      : 'leave.requests.showProgress'
+                    ) | transloco
+                  }}
+                </button>
+                @if (r.status === 'PENDING') {
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    [disabled]="busy()"
+                    (click)="cancel(r)"
+                  >
+                    {{ 'leave.requests.cancel' | transloco }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+          @if (openId() === r.id) {
+            <tr class="detail">
+              <td colspan="4">
+                @if (detail(); as d) {
+                  @if (d.request.reason; as text) {
+                    <p class="lead">{{ 'leave.requests.reason' | transloco: { text } }}</p>
+                  }
+                  <ol class="steps" [attr.aria-label]="'leave.requests.progress.title' | transloco">
+                    @for (s of d.steps; track s.step) {
+                      <li [attr.data-step]="s.step">
+                        <span class="step-title">{{
+                          'leave.requests.progress.step' | transloco: { step: s.step }
+                        }}</span
+                        >&ngsp;<span class="chip">{{
+                          'leave.requests.progress.' + stepState(s, d.request) | transloco
+                        }}</span>
+                        @if (s.decidedAt) {
+                          <span class="muted"
+                            >{{ s.decidedByName }}&ngsp;{{
+                              s.decidedAt | date: 'dd/MM/yyyy HH:mm' : '+0700'
+                            }}</span
+                          >
+                        } @else if (s.approverNames.length > 0) {
+                          <span class="muted">{{
+                            'leave.requests.progress.approvers'
+                              | transloco: { names: s.approverNames.join(', ') }
+                          }}</span>
+                        }
+                        @if (s.comment; as text) {
+                          <span class="muted">{{
+                            'leave.requests.progress.comment' | transloco: { text }
+                          }}</span>
+                        }
+                      </li>
+                    } @empty {
+                      <li class="muted">{{ 'leave.requests.progress.empty' | transloco }}</li>
+                    }
+                  </ol>
+                } @else {
+                  <p class="muted lead">{{ 'admin.loading' | transloco }}</p>
+                }
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr>
+            <td colspan="4" class="muted">
+              {{ (loading() ? 'admin.loading' : 'leave.requests.empty') | transloco }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (totalPages() > 1) {
+    <footer class="pager">
+      <span class="muted">{{ 'leave.requests.total' | transloco: { count: total() } }}</span>
+      <nav class="pager-buttons" [attr.aria-label]="'leave.pagination' | transloco">
+        <button
+          type="button"
+          class="btn"
+          [disabled]="page() === 0 || loading()"
+          (click)="goTo(page() - 1)"
+        >
+          {{ 'leave.previous' | transloco }}
+        </button>
+        <span class="muted">{{
+          'leave.pageOf' | transloco: { page: page() + 1, pages: totalPages() }
+        }}</span>
+        <button
+          type="button"
+          class="btn"
+          [disabled]="page() >= totalPages() - 1 || loading()"
+          (click)="goTo(page() + 1)"
+        >
+          {{ 'leave.next' | transloco }}
+        </button>
+      </nav>
+    </footer>
+  }
+</section>

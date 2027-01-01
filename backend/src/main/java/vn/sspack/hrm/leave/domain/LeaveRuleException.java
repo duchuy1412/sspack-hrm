@@ -29,6 +29,43 @@ public final class LeaveRuleException extends ApiException {
         return new LeaveRuleException(HttpStatus.BAD_REQUEST, "LEAVE_HALF_DAY_INVALID", message);
     }
 
+    static LeaveRuleException rangeTooLong(int maxDays) {
+        return new LeaveRuleException(HttpStatus.BAD_REQUEST, "LEAVE_RANGE_TOO_LONG",
+                "Một đơn nghỉ kéo dài tối đa " + maxDays + " ngày. Vui lòng kiểm tra lại năm.",
+                Map.of("maxDays", maxDays));
+    }
+
+    static LeaveRuleException tooFarInPast(int maxDays) {
+        return new LeaveRuleException(HttpStatus.BAD_REQUEST, "LEAVE_TOO_FAR_IN_PAST",
+                "Chỉ khai được đơn nghỉ bắt đầu trong vòng " + maxDays + " ngày trước.", Map.of("maxDays", maxDays));
+    }
+
+    static LeaveRuleException beforeHireDate() {
+        return new LeaveRuleException(HttpStatus.BAD_REQUEST, "LEAVE_BEFORE_HIRE_DATE",
+                "Ngày nghỉ không được trước ngày vào làm.");
+    }
+
+    static LeaveRuleException noWorkingDay() {
+        return new LeaveRuleException(HttpStatus.BAD_REQUEST, "LEAVE_NO_WORKING_DAY",
+                "Khoảng đã chọn chỉ có cuối tuần hoặc ngày lễ nên không cần gửi đơn.");
+    }
+
+    static LeaveRuleException typeInactive() {
+        return new LeaveRuleException(HttpStatus.CONFLICT, "LEAVE_TYPE_INACTIVE",
+                "Loại nghỉ này đã tắt. Vui lòng chọn loại khác.");
+    }
+
+    static LeaveRuleException tooManyDays(String typeName, BigDecimal maxDays) {
+        return new LeaveRuleException(HttpStatus.BAD_REQUEST, "LEAVE_MAX_DAYS_EXCEEDED",
+                typeName + " được nghỉ tối đa " + display(maxDays) + " ngày mỗi đơn.",
+                Map.of("typeName", typeName, "maxDaysPerRequest", maxDays));
+    }
+
+    static LeaveRuleException notPending() {
+        return new LeaveRuleException(HttpStatus.CONFLICT, "LEAVE_REQUEST_NOT_PENDING",
+                "Đơn nghỉ không còn chờ duyệt.");
+    }
+
     // ----------------------------------------------------------------- loại nghỉ
 
     static LeaveRuleException typeCodeInvalid() {

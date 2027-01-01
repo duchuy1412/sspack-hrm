@@ -95,6 +95,7 @@ class ApprovalEngineIT {
     @DisplayName("Luồng mặc định của đơn nghỉ: trưởng đơn vị rồi HR; phát sự kiện, ghi audit từng bước")
     void defaultLeaveWorkflow() {
         long hr = user("HR");
+        reference = insertLeaveRequest();
 
         long id = submit(ApprovalRequestType.LEAVE);
 
@@ -460,6 +461,16 @@ class ApprovalEngineIT {
                         VALUES (:c, :u, :code, 'Nhân viên thử', :d, DATE '2024-01-02', 'ACTIVE') RETURNING id
                         """).param("c", companyId).param("u", userId).param("code", code())
                 .param("d", department).query(Long.class).single();
+    }
+
+    /** Module leave nghe sự kiện của loại LEAVE nên phiếu phải trỏ tới đơn có thật (loại không trừ quỹ). */
+    private long insertLeaveRequest() {
+        return jdbc.sql("""
+                        INSERT INTO hrm.leave_requests
+                            (company_id, employee_id, leave_type_id, start_date, end_date, total_days)
+                        SELECT :c, :e, id, DATE '2031-03-03', DATE '2031-03-03', 1 FROM hrm.leave_types
+                        WHERE company_id = :c AND code = 'SICK' RETURNING id
+                        """).param("c", companyId).param("e", requesterEmployee).query(Long.class).single();
     }
 
     private static String code() {

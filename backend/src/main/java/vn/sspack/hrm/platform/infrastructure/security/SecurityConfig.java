@@ -98,6 +98,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/leave-balances/me").hasAuthority("leave:request")
                         .requestMatchers(HttpMethod.GET, "/api/v1/leave-balances").hasAuthority("leave:read")
                         .requestMatchers("/api/v1/leave-balances/**").hasAuthority("leave:configure")
+                        .requestMatchers("/api/v1/leave-requests/pending-approvals",
+                                "/api/v1/leave-requests/approve-batch", "/api/v1/leave-requests/*/approve",
+                                "/api/v1/leave-requests/*/reject").hasAuthority("leave:approve")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/leave-requests/me").hasAuthority("leave:request")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/leave-requests").hasAuthority("leave:read")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/leave-requests/*")
+                        .hasAnyAuthority("leave:read", "leave:request", "leave:approve")
+                        .requestMatchers("/api/v1/leave-requests", "/api/v1/leave-requests/**")
+                        .hasAuthority("leave:request")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(SecurityConfig::toAuthentication))
