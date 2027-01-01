@@ -180,6 +180,7 @@
       }
     },
     "errors": {
+      "ROLE_USED_BY_APPROVAL_WORKFLOW": "Vai trò đang được dùng trong luồng phê duyệt. Hãy đổi người duyệt của luồng trước khi xóa.",
       "generic": "Không thực hiện được thao tác. Vui lòng thử lại.",
       "network": "Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.",
       "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
@@ -603,7 +604,79 @@
     }
   },
   "approvalConfig": {
-    "title": "Luồng phê duyệt"
+    "title": "Luồng phê duyệt",
+    "intro": "Mỗi loại đơn đi qua 1–3 cấp duyệt. Thay đổi chỉ áp dụng cho đơn gửi sau đó, đơn đang chờ duyệt vẫn theo luồng lúc gửi.",
+    "columns": {
+      "requestType": "Loại đơn",
+      "name": "Tên luồng",
+      "steps": "Các cấp duyệt",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "requestTypes": {
+      "LEAVE": "Đơn nghỉ phép",
+      "LEAVE_CANCEL": "Yêu cầu hủy đơn nghỉ",
+      "ATTENDANCE_ADJUST": "Giải trình chấm công",
+      "PROFILE_CHANGE": "Đề xuất sửa hồ sơ",
+      "REQUISITION": "Yêu cầu tuyển dụng"
+    },
+    "approverTypes": {
+      "DIRECT_MANAGER": "Quản lý trực tiếp",
+      "DEPARTMENT_HEAD": "Trưởng đơn vị",
+      "ROLE": "Theo vai trò",
+      "USER": "Tài khoản chỉ định"
+    },
+    "approverHints": {
+      "DIRECT_MANAGER": "Chưa khai báo quản lý trực tiếp thì chuyển cho trưởng đơn vị.",
+      "DEPARTMENT_HEAD": "Trưởng phòng ban của người gửi, thiếu thì lấy cấp trên gần nhất.",
+      "ROLE": "Một người có vai trò này duyệt là đủ.",
+      "USER": "Chỉ tài khoản này duyệt được."
+    },
+    "stepSummary": {
+      "ROLE": "Vai trò: {{name}}",
+      "USER": "Tài khoản: {{name}}"
+    },
+    "status": {
+      "active": "Đang bật",
+      "inactive": "Đang tắt",
+      "unconfigured": "Chưa cấu hình"
+    },
+    "configure": "Cấu hình",
+    "saved": "Đã lưu luồng phê duyệt: {{type}}.",
+    "dialog": {
+      "name": "Tên luồng",
+      "active": "Bật luồng này",
+      "activeHint": "Khi tắt, nhân viên không gửi được loại đơn này.",
+      "steps": "Các cấp duyệt",
+      "stepsHint": "Đơn đi lần lượt từ cấp 1. Cấp không tìm được người duyệt sẽ được bỏ qua.",
+      "step": "Cấp {{step}}",
+      "approver": "Người duyệt",
+      "role": "Vai trò",
+      "user": "Tài khoản",
+      "choose": "Chọn…",
+      "add": "Thêm cấp",
+      "moveUp": "Lên",
+      "moveDown": "Xuống",
+      "remove": "Bớt cấp",
+      "added": "Đã thêm cấp {{step}}.",
+      "moved": "Đã chuyển thành cấp {{step}}.",
+      "removed": "Đã bớt cấp {{step}}."
+    },
+    "validation": {
+      "nameRequired": "Vui lòng nhập tên luồng",
+      "nameTooLong": "Tối đa {{max}} ký tự",
+      "roleRequired": "Vui lòng chọn vai trò",
+      "userRequired": "Vui lòng chọn tài khoản đang hoạt động"
+    },
+    "errors": {
+      "APPROVAL_NAME_INVALID": "Vui lòng nhập tên luồng (tối đa {{max}} ký tự).",
+      "APPROVAL_STEP_COUNT_INVALID": "Luồng phê duyệt phải có từ 1 đến {{max}} cấp.",
+      "APPROVAL_STEP_ORDER_INVALID": "Số thứ tự các cấp phải liên tục, bắt đầu từ 1.",
+      "APPROVAL_STEP_ROLE_REQUIRED": "Cấp {{step}}: vui lòng chọn vai trò duyệt.",
+      "APPROVAL_STEP_USER_REQUIRED": "Cấp {{step}}: vui lòng chọn tài khoản duyệt.",
+      "APPROVAL_STEP_ROLE_UNKNOWN": "Cấp {{step}}: vai trò không tồn tại.",
+      "APPROVAL_STEP_USER_UNKNOWN": "Cấp {{step}}: tài khoản không tồn tại hoặc không còn hoạt động."
+    }
   },
   "leave": {
     "title": "Nghỉ phép",
