@@ -35,6 +35,11 @@ public final class ApprovalRuleException extends ApiException {
                 "Đơn đã được xử lý xong, không thao tác được nữa.");
     }
 
+    static ApprovalRuleException stepChanged() {
+        return new ApprovalRuleException(HttpStatus.CONFLICT, "APPROVAL_STEP_CHANGED",
+                "Đơn vừa chuyển sang cấp duyệt khác. Hãy tải lại trang để xem trạng thái mới.");
+    }
+
     static ApprovalRuleException notApprover() {
         return new ApprovalRuleException(HttpStatus.FORBIDDEN, "APPROVAL_NOT_APPROVER",
                 "Bạn không phải người duyệt của cấp hiện tại.");

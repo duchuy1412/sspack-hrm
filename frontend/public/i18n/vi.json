@@ -180,6 +180,7 @@
       }
     },
     "errors": {
+      "ROLE_USED_BY_APPROVAL_WORKFLOW": "Vai trò đang được dùng trong luồng phê duyệt. Hãy đổi người duyệt của luồng trước khi xóa.",
       "generic": "Không thực hiện được thao tác. Vui lòng thử lại.",
       "network": "Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.",
       "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",

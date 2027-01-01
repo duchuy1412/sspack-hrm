@@ -308,13 +308,13 @@ class ApprovalEngineIT {
     }
 
     @Test
-    @DisplayName("Còn cấp sau: người bấm sau không thuộc cấp mới nhận 403, đơn không bị đẩy thêm cấp")
+    @DisplayName("Còn cấp sau: người bấm sau nhận 409 vì đơn đã sang cấp khác, đơn không bị đẩy thêm cấp")
     void concurrentDecisionsOnMiddleStep() throws Exception {
         long[] pair = pairWithRole();
         configure(step(ApproverType.ROLE, pair[2], null), step(ApproverType.DEPARTMENT_HEAD, null, null));
         submit(TYPE);
 
-        assertThat(raceCode(pair[0], pair[1])).isEqualTo("APPROVAL_NOT_APPROVER");
+        assertThat(raceCode(pair[0], pair[1])).isEqualTo("APPROVAL_STEP_CHANGED");
 
         assertThat(pending(head, TYPE)).singleElement().satisfies(p -> assertThat(p.currentStep()).isEqualTo(2));
     }
@@ -326,13 +326,13 @@ class ApprovalEngineIT {
     private String raceCode(long winner, long loser) throws Exception {
         CompletableFuture<String> second = new CompletableFuture<>();
         tx.executeWithoutResult(s -> {
-            gateway.decide(actor(winner), TYPE, reference, Decision.APPROVE, null);
+            gateway.decide(actor(winner), TYPE, reference, 1, Decision.APPROVE, null);
             second.completeAsync(() -> {
                 try {
                     tx.executeWithoutResult(inner -> {
                         assertThat(gateway.progress(companyId, TYPE, reference).orElseThrow().get(0).decision())
                                 .isNull();
-                        gateway.decide(actor(loser), TYPE, reference, Decision.REJECT, "Không đồng ý");
+                        gateway.decide(actor(loser), TYPE, reference, 1, Decision.REJECT, "Không đồng ý");
                     });
                     return "KHÔNG LỖI";
                 } catch (ApiException e) {
@@ -368,7 +368,10 @@ class ApprovalEngineIT {
     }
 
     private void decide(long userId, ApprovalRequestType type, Decision decision, String comment) {
-        gateway.decide(actor(userId), type, reference, decision, comment);
+        int step = jdbc.sql("SELECT current_step FROM hrm.approval_requests WHERE reference_id = :ref "
+                        + "AND request_type = :type ORDER BY id DESC LIMIT 1")
+                .param("ref", reference).param("type", type.name()).query(Integer.class).optional().orElse(1);
+        gateway.decide(actor(userId), type, reference, step, decision, comment);
     }
 
     private void cancel(long userId) {

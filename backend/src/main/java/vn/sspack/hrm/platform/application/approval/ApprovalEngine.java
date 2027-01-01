@@ -39,7 +39,7 @@ import vn.sspack.hrm.shared.error.ApiException;
  * cấp; người cụ thể được chốt vào {@code approval_request_approvers} khi cấp bắt đầu.
  *
  * <p>Đồng thời: {@link #decide} và {@link #cancel} khóa dòng phiếu rồi mới kiểm tra, nên hai người cùng cấp bấm
- * cùng lúc thì người sau thấy kết quả của người trước và nhận 409 (đơn đã xong) hoặc 403 (không thuộc cấp mới).
+ * cùng lúc thì người sau thấy kết quả của người trước và nhận 409 (đơn đã xong hoặc đã sang cấp khác).
  *
  * <p>Ngoài các lỗi nêu ở {@link ApprovalGateway}: {@link #submit} ném 422 {@code APPROVAL_WORKFLOW_INACTIVE} khi
  * loại đơn chưa có luồng đang bật và 409 {@code APPROVAL_ALREADY_SUBMITTED} khi đối tượng đã có phiếu đang chờ hoặc
@@ -96,12 +96,12 @@ public class ApprovalEngine implements ApprovalGateway {
 
     @Override
     @Transactional
-    public void decide(RequestActor approver, ApprovalRequestType type, long referenceId, Decision decision,
-                       String comment) {
+    public void decide(RequestActor approver, ApprovalRequestType type, long referenceId, int expectedStep,
+                       Decision decision, String comment) {
         ApprovalRequest request = lock(approver.companyId(), type, referenceId);
         Map<String, Object> before = snapshot(request);
         int decidedStep = request.getCurrentStep();
-        request.decide(approver.userId(), decision, comment,
+        request.decide(approver.userId(), expectedStep, decision, comment,
                 approvers.forRequester(request.getCompanyId(), request.getRequesterId()), now());
         requests.flush();
 

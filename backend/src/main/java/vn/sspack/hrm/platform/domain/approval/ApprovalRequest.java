@@ -123,12 +123,16 @@ public class ApprovalRequest {
     /**
      * Ghi quyết định của cấp hiện tại rồi chuyển cấp hoặc kết thúc; đọc {@link #getStatus()} để biết kết quả.
      *
+     * @param expectedStep  cấp mà người duyệt đang thấy; khác cấp hiện tại thì từ chối
      * @param nextApprovers chỉ được hỏi khi duyệt và còn cấp sau
      */
-    public void decide(long userId, Decision decision, String comment, StepApprovers nextApprovers,
-                       OffsetDateTime now) {
+    public void decide(long userId, int expectedStep, Decision decision, String comment,
+                       StepApprovers nextApprovers, OffsetDateTime now) {
         Objects.requireNonNull(decision);
         ensurePending();
+        if (expectedStep != currentStep) {
+            throw ApprovalRuleException.stepChanged();
+        }
         if (!approversOf(currentStep).contains(userId)) {
             throw ApprovalRuleException.notApprover();
         }

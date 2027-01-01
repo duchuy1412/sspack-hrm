@@ -131,6 +131,20 @@ class ApprovalRequestTest {
     }
 
     @Test
+    @DisplayName("Bấm đúp: người có mặt ở cả hai cấp không duyệt luôn cấp sau")
+    void doubleClickDoesNotApproveNextStep() {
+        ApprovalRequest request = ApprovalRequest.submit(workflow(2), 5, REQUESTER, step -> Set.of(11L), NOW);
+
+        request.decide(11, 1, Decision.APPROVE, null, step -> Set.of(11L), NOW);
+        assertCode("APPROVAL_STEP_CHANGED",
+                () -> request.decide(11, 1, Decision.APPROVE, null, step -> Set.of(11L), NOW));
+
+        assertThat(request.isPending()).isTrue();
+        assertThat(request.getCurrentStep()).isEqualTo(2);
+        assertThat(request.actionOf(2)).isEmpty();
+    }
+
+    @Test
     void commentHasMaximumLength() {
         ApprovalRequest request = submit(1);
 
@@ -195,7 +209,7 @@ class ApprovalRequestTest {
     }
 
     private void decide(ApprovalRequest request, long user, Decision decision, String comment) {
-        request.decide(user, decision, comment, resolver, NOW);
+        request.decide(user, request.getCurrentStep(), decision, comment, resolver, NOW);
     }
 
     private static void assertCode(String code, ThrowingCallable call) {
