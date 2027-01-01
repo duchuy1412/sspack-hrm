@@ -5,6 +5,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth/auth.service';
 import { AVAILABLE_LANGS, AppLang } from '../../core/i18n/i18n.config';
 import { NAV_ITEMS } from '../nav-items';
+import { NotificationBell } from '../notification-bell/notification-bell';
 
 /** Vai trò hiển thị dưới tên người dùng: lấy vai trò cao nhất khi có nhiều vai trò. */
 const ROLE_PRIORITY = ['ADMIN', 'HR', 'MANAGER', 'INTERVIEWER', 'EMPLOYEE'];
@@ -15,7 +16,7 @@ const ROLE_PRIORITY = ['ADMIN', 'HR', 'MANAGER', 'INTERVIEWER', 'EMPLOYEE'];
  */
 @Component({
   selector: 'hrm-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, NotificationBell],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

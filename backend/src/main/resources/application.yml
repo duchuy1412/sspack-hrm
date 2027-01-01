@@ -31,6 +31,36 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # Kafka và SMTP chỉ phục vụ email thông báo (PLT-05). Cả hai kết nối khi cần, nên ứng dụng vẫn khởi động
+  # và phục vụ bình thường khi chúng không chạy; email chờ trong bảng notifications để gửi lại.
+  kafka:
+    bootstrap-servers: ${KAFKA_HOST:localhost}:${KAFKA_PORT:9092}
+    properties:
+      # Broker tắt: thử kết nối lại thưa dần tới 30 giây một lần thay vì mỗi giây, tránh ngập log
+      reconnect.backoff.ms: 1000
+      reconnect.backoff.max.ms: 30000
+    producer:
+      properties:
+        max.block.ms: 3000
+        request.timeout.ms: 4000
+        delivery.timeout.ms: 8000
+    consumer:
+      group-id: sspack-hrm-notification-email
+      auto-offset-reset: earliest
+      # Mỗi bản ghi có thể chờ SMTP tới vài chục giây; lô nhỏ để không vượt max.poll.interval.ms
+      max-poll-records: 5
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_SMTP_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   data:
     web:
       pageable:
@@ -41,6 +71,23 @@ server:
 
 # Xác thực (PLT-01). Thời lượng theo tiêu chí chấp nhận trong SRS.
 hrm:
+  app:
+    # Địa chỉ giao diện người dùng, dùng để ghép link tuyệt đối trong email
+    base-url: ${APP_BASE_URL:http://localhost:4200}
+  notification:
+    email:
+      enabled: ${NOTIFICATION_EMAIL_ENABLED:true}
+      from: ${MAIL_FROM:no-reply@sspack.vn}
+      topic: hrm.notification.email
+      # Job quét đưa lại vào hàng đợi các email chưa gửi
+      sweep-interval: 1m
+      sweep-batch-size: 100
+      # Chờ bao lâu kể từ lần đưa vào Kafka trước khi coi là thất lạc và đưa lại
+      requeue-after: 2m
+      # Consumer giữ email tối đa chừng này; quá hạn (tiến trình chết giữa chừng) thì được gửi lại
+      lease: 5m
+      # SMTP lỗi: chờ trước lần gửi thứ 2, 3, 4, 5. Hết danh sách thì email chuyển FAILED
+      retry-delays: 1m,5m,30m,2h
   auth:
     jwt-secret: ${JWT_SECRET:}
     issuer: sspack-hrm
@@ -62,6 +109,10 @@ springdoc:
     path: /v3/api-docs
 
 management:
+  health:
+    mail:
+      # SMTP chết chỉ làm chậm email, không phải lý do ngừng nhận request
+      enabled: false
   endpoints:
     web:
       exposure:
