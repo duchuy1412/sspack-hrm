@@ -12,6 +12,10 @@
   }
 </header>
 
+@if (canManage()) {
+  <hrm-expiring-contracts />
+}
+
 <form class="filters" role="search" (submit)="$event.preventDefault()">
   <div class="field search">
     <label class="field-label" for="employee-search">{{

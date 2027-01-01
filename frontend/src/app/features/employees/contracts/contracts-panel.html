@@ -1,0 +1,308 @@
+<div class="toolbar">
+  <h2 class="heading">{{ 'employees.contracts.title' | transloco }}</h2>
+  @if (canManage()) {
+    <button type="button" class="btn btn-primary" (click)="openCreate()">
+      {{ 'employees.contracts.add' | transloco }}
+    </button>
+  }
+</div>
+
+@if (error(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="notice" role="status">{{ message }}</p>
+}
+
+<section class="card table-wrap" [attr.aria-busy]="loading() || busy()">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'employees.contracts.fields.contractNo' | transloco }}</th>
+        <th scope="col">{{ 'employees.contracts.fields.type' | transloco }}</th>
+        <th scope="col">{{ 'employees.contracts.fields.period' | transloco }}</th>
+        <th scope="col" class="num">{{ 'employees.contracts.fields.baseSalary' | transloco }}</th>
+        <th scope="col" class="num">
+          {{ 'employees.contracts.fields.insuranceSalary' | transloco }}
+        </th>
+        <th scope="col">{{ 'employees.contracts.fields.status' | transloco }}</th>
+        @if (canManage()) {
+          <th scope="col">
+            <span class="visually-hidden">{{
+              'employees.contracts.fields.actions' | transloco
+            }}</span>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (c of contracts(); track c.id) {
+        <tr [attr.data-id]="c.id">
+          <td class="number">
+            {{ c.contractNo }}
+            @if (c.signedDate) {
+              <span class="muted">{{
+                'employees.contracts.signedOn' | transloco: { date: formatDate(c.signedDate) }
+              }}</span>
+            }
+          </td>
+          <td>{{ 'employees.contracts.types.' + c.type | transloco }}</td>
+          <td class="period">
+            {{ formatDate(c.startDate) }} –
+            {{ c.endDate ? formatDate(c.endDate) : ('employees.contracts.noEndDate' | transloco) }}
+          </td>
+          <td class="num money">{{ formatVnd(c.baseSalary) }}</td>
+          <td class="num money">{{ formatVnd(c.insuranceSalary) || '—' }}</td>
+          <td class="state">
+            <span class="chip" [class.chip-brand]="c.status === 'ACTIVE'">{{
+              'employees.contracts.statuses.' + c.status | transloco
+            }}</span>
+            @if (c.terminatedOn) {
+              <span class="muted">{{
+                'employees.contracts.terminatedOn' | transloco: { date: formatDate(c.terminatedOn) }
+              }}</span>
+            } @else if (c.daysLeft !== null && c.daysLeft <= warningDays) {
+              <span class="expiring">{{
+                (c.daysLeft === 0
+                  ? 'employees.contracts.endsToday'
+                  : 'employees.contracts.daysLeft'
+                ) | transloco: { days: c.daysLeft }
+              }}</span>
+            }
+          </td>
+          @if (canManage()) {
+            <td>
+              <div class="actions">
+                @if (c.editable) {
+                  <button
+                    type="button"
+                    class="link-button"
+                    [disabled]="busy()"
+                    (click)="openEdit(c)"
+                  >
+                    {{ 'employees.contracts.edit' | transloco }}
+                    <span class="visually-hidden">{{ c.contractNo }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="link-button"
+                    [disabled]="busy()"
+                    (click)="activate(c)"
+                  >
+                    {{ 'employees.contracts.activate' | transloco }}
+                    <span class="visually-hidden">{{ c.contractNo }}</span>
+                  </button>
+                }
+                @if (c.terminable) {
+                  <button
+                    type="button"
+                    class="link-button danger"
+                    [disabled]="busy()"
+                    (click)="openTerminate(c)"
+                  >
+                    {{ 'employees.contracts.terminate' | transloco }}
+                    <span class="visually-hidden">{{ c.contractNo }}</span>
+                  </button>
+                }
+              </div>
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td [attr.colspan]="canManage() ? 7 : 6" class="muted">
+            {{ (loading() ? 'admin.loading' : 'employees.contracts.empty') | transloco }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<dialog
+  #editDialog
+  class="dialog card"
+  aria-labelledby="contract-edit-title"
+  (cancel)="closeDialogs()"
+>
+  @if (editing(); as current) {
+    <form class="dialog-body contract-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2 id="contract-edit-title" class="heading">
+        {{
+          (current === 'new' ? 'employees.contracts.createTitle' : 'employees.contracts.editTitle')
+            | transloco
+        }}
+      </h2>
+      <div class="pair">
+        <div class="field">
+          <label class="field-label" for="contract-no">{{
+            'employees.contracts.fields.contractNo' | transloco
+          }}</label>
+          <input
+            id="contract-no"
+            type="text"
+            formControlName="contractNo"
+            autocomplete="off"
+            [attr.aria-invalid]="fieldError('contractNo') ? true : null"
+          />
+          @if (fieldError('contractNo'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+        <div class="field">
+          <label class="field-label" for="contract-type">{{
+            'employees.contracts.fields.type' | transloco
+          }}</label>
+          <select id="contract-type" formControlName="type">
+            @for (t of types; track t) {
+              <option [value]="t">{{ 'employees.contracts.types.' + t | transloco }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="contract-start">{{
+            'employees.contracts.fields.startDate' | transloco
+          }}</label>
+          <input
+            id="contract-start"
+            type="date"
+            formControlName="startDate"
+            [min]="hireDate()"
+            [attr.aria-invalid]="fieldError('startDate') ? true : null"
+          />
+          @if (fieldError('startDate'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+        @if (form.controls.type.value !== 'INDEFINITE') {
+          <div class="field">
+            <label class="field-label" for="contract-end">{{
+              'employees.contracts.fields.endDate' | transloco
+            }}</label>
+            <input
+              id="contract-end"
+              type="date"
+              formControlName="endDate"
+              [min]="form.controls.startDate.value"
+              [attr.aria-invalid]="fieldError('endDate') ? true : null"
+            />
+            @if (fieldError('endDate'); as message) {
+              <span class="field-error">{{ message }}</span>
+            }
+          </div>
+        }
+        <div class="field">
+          <label class="field-label" for="contract-base">{{
+            'employees.contracts.fields.baseSalary' | transloco
+          }}</label>
+          <input
+            id="contract-base"
+            class="money-input"
+            type="text"
+            inputmode="numeric"
+            formControlName="baseSalary"
+            autocomplete="off"
+            (blur)="tidyMoney('baseSalary')"
+            [attr.aria-invalid]="fieldError('baseSalary') ? true : null"
+          />
+          @if (fieldError('baseSalary'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+        <div class="field">
+          <label class="field-label" for="contract-insurance">{{
+            'employees.contracts.fields.insuranceSalaryOptional' | transloco
+          }}</label>
+          <input
+            id="contract-insurance"
+            class="money-input"
+            type="text"
+            inputmode="numeric"
+            formControlName="insuranceSalary"
+            autocomplete="off"
+            (blur)="tidyMoney('insuranceSalary')"
+            [attr.aria-invalid]="fieldError('insuranceSalary') ? true : null"
+          />
+          @if (fieldError('insuranceSalary'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+        <div class="field">
+          <label class="field-label" for="contract-signed">{{
+            'employees.contracts.fields.signedDateOptional' | transloco
+          }}</label>
+          <input
+            id="contract-signed"
+            type="date"
+            formControlName="signedDate"
+            [max]="today"
+            [attr.aria-invalid]="fieldError('signedDate') ? true : null"
+          />
+          @if (fieldError('signedDate'); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </div>
+      </div>
+      <p class="muted">{{ 'employees.contracts.draftHint' | transloco }}</p>
+      @if (dialogError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+      <div class="dialog-actions">
+        <button type="button" class="btn" (click)="closeDialogs()">
+          {{ 'admin.cancel' | transloco }}
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ (busy() ? 'admin.saving' : 'employees.contracts.saveDraft') | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>
+
+<dialog
+  #endDialog
+  class="dialog card"
+  aria-labelledby="contract-terminate-title"
+  (cancel)="closeDialogs()"
+>
+  @if (terminating(); as current) {
+    <form
+      class="dialog-body terminate-form"
+      [formGroup]="endForm"
+      (ngSubmit)="terminate()"
+      novalidate
+    >
+      <h2 id="contract-terminate-title" class="heading">
+        {{ 'employees.contracts.terminateTitle' | transloco: { no: current.contractNo } }}
+      </h2>
+      <div class="field">
+        <label class="field-label" for="contract-terminated-on">{{
+          'employees.contracts.fields.terminatedOn' | transloco
+        }}</label>
+        <input
+          id="contract-terminated-on"
+          type="date"
+          formControlName="terminatedOn"
+          [min]="earliestEnd(current)"
+          [max]="today"
+          [attr.aria-invalid]="endDateError() ? true : null"
+        />
+        @if (endDateError(); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </div>
+      <p class="muted">{{ 'employees.contracts.terminateHint' | transloco }}</p>
+      @if (dialogError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+      <div class="dialog-actions">
+        <button type="button" class="btn" (click)="closeDialogs()">
+          {{ 'admin.cancel' | transloco }}
+        </button>
+        <button type="submit" class="btn btn-danger" [disabled]="busy()">
+          {{ 'employees.contracts.terminate' | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>

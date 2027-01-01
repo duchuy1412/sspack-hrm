@@ -10,7 +10,7 @@ import { FakeAuth } from '../../../../testing/fake-auth';
 import { AuthService } from '../../../core/auth/auth.service';
 import { todayIso } from '../../../shared/format/date';
 import { Employee } from '../employees.api';
-import { DEPARTMENTS, POSITIONS, employee } from '../testing-data';
+import { DEPARTMENTS, POSITIONS, contract, employee } from '../testing-data';
 import { EmployeeProfilePage, birthDateValidator } from './employee-profile-page';
 
 describe('EmployeeProfilePage (EMP-01)', () => {
@@ -20,7 +20,7 @@ describe('EmployeeProfilePage (EMP-01)', () => {
   let router: Router;
 
   /** `id` null = trang tạo mới; còn lại trả hồ sơ `loaded`. */
-  async function open(id: number | null, loaded: Employee = employee()) {
+  async function open(id: number | null, loaded: Employee = employee(), tab?: string) {
     await TestBed.configureTestingModule({
       imports: [
         EmployeeProfilePage,
@@ -43,6 +43,7 @@ describe('EmployeeProfilePage (EMP-01)', () => {
     fixture = TestBed.createComponent(EmployeeProfilePage);
     if (id !== null) {
       fixture.componentRef.setInput('id', String(id));
+      fixture.componentRef.setInput('tab', tab);
     }
     host = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
@@ -228,6 +229,46 @@ describe('EmployeeProfilePage (EMP-01)', () => {
     const facts = host.textContent!.replace(/\s+/g, ' ');
     expect(facts).toContain('0903110011');
     expect(facts).toContain('15/05/1991');
+  });
+
+  it('tab Hợp đồng: mở theo ?tab=contracts, quay lại tab hồ sơ vẫn giữ nội dung đang sửa dở', async () => {
+    await open(11);
+    const tabs = Array.from(host.querySelectorAll('.tab'));
+    expect(tabs.map((t) => t.textContent!.trim())).toEqual(['Hồ sơ', 'Hợp đồng']);
+    expect(tabs[1].getAttribute('href')).toBe('/employees/11?tab=contracts');
+    expect(tabs[0].getAttribute('aria-current')).toBe('page');
+    set('emp-name', 'Đang sửa dở');
+
+    fixture.componentRef.setInput('tab', 'contracts');
+    fixture.detectChanges();
+    http.expectOne('/api/v1/employees/11/contracts').flush([contract(1)]);
+    fixture.detectChanges();
+    expect(host.querySelector('form.profile')).toBeNull();
+    expect(host.querySelector('hrm-contracts-panel')!.textContent).toContain('Thêm hợp đồng');
+
+    fixture.componentRef.setInput('tab', undefined);
+    fixture.detectChanges();
+    expect(value('emp-name')).toBe('Đang sửa dở');
+  });
+
+  it('chính chủ xem được tab Hợp đồng nhưng không có nút thêm', async () => {
+    await open(11, employee({ editable: false, personalVisible: true }), 'contracts');
+    http.expectOne('/api/v1/employees/11/contracts').flush([contract(1, { terminable: false })]);
+    fixture.detectChanges();
+
+    const panel = host.querySelector('hrm-contracts-panel')!;
+    expect(panel.textContent).toContain('HD-1');
+    expect(panel.querySelector('.actions')).toBeNull();
+    expect(panel.textContent).not.toContain('Thêm hợp đồng');
+  });
+
+  it('quản lý xem cấp dưới: không có tab Hợp đồng, không gọi API dù URL có ?tab=contracts', async () => {
+    await open(11, employee({ editable: false, personalVisible: false }), 'contracts');
+
+    expect(host.querySelector('.tabs')).toBeNull();
+    expect(host.querySelector('hrm-contracts-panel')).toBeNull();
+    expect(host.textContent).toContain('15/08/2021');
+    http.expectNone('/api/v1/employees/11/contracts');
   });
 
   it('birthDateValidator: bỏ trống hợp lệ, ngày sinh ở tương lai không hợp lệ', () => {

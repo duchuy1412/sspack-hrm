@@ -10,6 +10,7 @@ import { formatDate } from '../../../shared/format/date';
 import { RbacErrorMessages } from '../../admin/rbac.api';
 import { Department, buildTree, flattenTree } from '../../org/departments/department.models';
 import { DepartmentsApi } from '../../org/departments/departments.api';
+import { ExpiringContracts } from '../contracts/expiring-contracts';
 import { EmployeeStatus, EmployeeSummary, EmployeesApi, initials } from '../employees.api';
 
 /** Mã lỗi nhân viên dịch trong `employees.errors`, lỗi chung trong `admin.errors`. */
@@ -50,7 +51,7 @@ export function departmentOptions(departments: readonly Department[]): Departmen
  */
 @Component({
   selector: 'hrm-employees-page',
-  imports: [FormsModule, RouterLink, TranslocoPipe],
+  imports: [FormsModule, RouterLink, TranslocoPipe, ExpiringContracts],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../../../shared/ui/page-shared.scss', '../employees.scss'],
   templateUrl: './employees-page.html',
