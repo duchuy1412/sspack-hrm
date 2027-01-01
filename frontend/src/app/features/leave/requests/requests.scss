@@ -19,7 +19,8 @@
     overflow-wrap: anywhere;
   }
 
-  .muted {
+  // Không áp vào chính ô bảng: display block làm ô mất colspan
+  td .muted {
     display: block;
   }
 
