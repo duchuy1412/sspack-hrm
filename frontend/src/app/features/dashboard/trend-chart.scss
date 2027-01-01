@@ -1,0 +1,100 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.plot {
+  position: relative;
+  // Giới hạn để chữ trong SVG không bị phóng to quá trên màn hình rộng
+  max-width: 420px;
+  border-radius: var(--radius-sm);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.tick {
+  fill: var(--ink-muted);
+  font: var(--text-caption);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.series {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.column {
+  fill: var(--brand);
+
+  &.dim {
+    opacity: 0.5;
+  }
+}
+
+.dot {
+  fill: var(--brand);
+  stroke: var(--surface-raised);
+  stroke-width: 2;
+}
+
+.end-label {
+  fill: var(--ink);
+  font: var(--text-label);
+}
+
+.crosshair {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.hit {
+  fill: transparent;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  display: none;
+  flex-direction: column;
+  margin-left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  white-space: nowrap;
+  pointer-events: none;
+
+  &.shown {
+    display: flex;
+  }
+
+  &.flip {
+    margin-left: calc(-1 * var(--space-2));
+    transform: translateX(-100%);
+  }
+
+  strong {
+    font: var(--text-label);
+    font-weight: 600;
+  }
+
+  span {
+    color: var(--ink-muted);
+    font: var(--text-caption);
+  }
+}

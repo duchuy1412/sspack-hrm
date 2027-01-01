@@ -1,0 +1,121 @@
+<header>
+  <h1 class="display">{{ 'dashboard.title' | transloco }}</h1>
+  @if (data(); as d) {
+    <p class="muted">
+      {{ 'dashboard.subtitle' | transloco: { date: formatDate(d.structure.asOf) } }}
+    </p>
+  }
+</header>
+
+@if (error(); as message) {
+  <div class="alert" role="alert">
+    <p>{{ message }}</p>
+    <button type="button" class="link-button" (click)="load()">
+      {{ 'dashboard.retry' | transloco }}
+    </button>
+  </div>
+} @else if (loading()) {
+  <p class="muted" role="status">{{ 'dashboard.loading' | transloco }}</p>
+} @else if (empty()) {
+  <p class="card panel" role="status">{{ 'dashboard.empty' | transloco }}</p>
+} @else if (data(); as d) {
+  <dl class="tiles">
+    @for (tile of tiles(); track tile.key) {
+      <div class="card tile">
+        <dt class="label">{{ 'dashboard.tiles.' + tile.key | transloco }}</dt>
+        <dd class="display">{{ tile.value }}</dd>
+        @if (tile.previous !== null) {
+          <dd class="muted">
+            {{ 'dashboard.tiles.previous' | transloco: { value: tile.previous } }}
+          </dd>
+        }
+      </div>
+    }
+  </dl>
+
+  @if (d.trend.unresolvedLeavers > 0) {
+    <p class="notice">
+      {{ 'dashboard.unresolved' | transloco: { count: d.trend.unresolvedLeavers } }}
+    </p>
+  }
+
+  <section class="card panel" aria-labelledby="trend-title">
+    <h2 id="trend-title" class="heading">{{ 'dashboard.trend.title' | transloco }}</h2>
+    <div class="charts">
+      <hrm-trend-chart
+        chartId="headcount"
+        kind="line"
+        [heading]="'dashboard.trend.headcount' | transloco"
+        [points]="charts().headcount"
+      />
+      <hrm-trend-chart
+        chartId="turnover"
+        [heading]="'dashboard.trend.turnoverRate' | transloco"
+        [points]="charts().turnoverRate"
+      />
+      <hrm-trend-chart
+        chartId="hires"
+        [heading]="'dashboard.trend.hires' | transloco"
+        [points]="charts().hires"
+        [axisMax]="charts().movementMax"
+      />
+      <hrm-trend-chart
+        chartId="leavers"
+        [heading]="'dashboard.trend.leavers' | transloco"
+        [points]="charts().leavers"
+        [axisMax]="charts().movementMax"
+      />
+    </div>
+    <details>
+      <summary>{{ 'dashboard.trend.table' | transloco }}</summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'dashboard.trend.month' | transloco }}</th>
+              <th scope="col" class="num">{{ 'dashboard.trend.headcount' | transloco }}</th>
+              <th scope="col" class="num">{{ 'dashboard.trend.hires' | transloco }}</th>
+              <th scope="col" class="num">{{ 'dashboard.trend.leavers' | transloco }}</th>
+              <th scope="col" class="num">{{ 'dashboard.trend.turnoverRate' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of tableRows(); track row.month) {
+              <tr>
+                <td>{{ row.month }}</td>
+                <td class="num">{{ row.headcount }}</td>
+                <td class="num">{{ row.hires }}</td>
+                <td class="num">{{ row.leavers }}</td>
+                <td class="num">{{ row.turnoverRate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <ul class="muted notes">
+      <li>{{ 'dashboard.notes.headcount' | transloco }}</li>
+      <li>{{ 'dashboard.notes.turnoverRate' | transloco }}</li>
+      <li>{{ 'dashboard.notes.department' | transloco }}</li>
+    </ul>
+  </section>
+
+  <section class="structure" aria-labelledby="structure-title">
+    <h2 id="structure-title" class="heading">
+      {{ 'dashboard.structure.title' | transloco: { count: d.structure.total } }}
+    </h2>
+    @if (d.structure.total === 0) {
+      <p class="card panel">{{ 'dashboard.structure.empty' | transloco }}</p>
+    } @else {
+      <div class="breakdowns">
+        @for (b of breakdowns(); track b.key) {
+          <hrm-breakdown-table
+            class="card panel"
+            [heading]="'dashboard.structure.' + b.key | transloco"
+            [rows]="b.rows"
+          />
+        }
+      </div>
+    }
+  </section>
+}

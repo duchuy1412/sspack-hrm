@@ -1,11 +1,9 @@
 import { Routes } from '@angular/router';
 
-/** Route của phân hệ "dashboard", được lazy-load từ app.routes.ts. Thêm trang thật khi làm user story tương ứng. */
+/** Route của phân hệ "dashboard" (DSH), được lazy-load từ app.routes.ts. */
 export default [
   {
     path: '',
-    loadComponent: () =>
-      import('../../shared/ui/module-placeholder/module-placeholder').then((m) => m.ModulePlaceholder),
-    data: { titleKey: 'nav.dashboard' },
+    loadComponent: () => import('./dashboard-page').then((m) => m.DashboardPage),
   },
 ] satisfies Routes;

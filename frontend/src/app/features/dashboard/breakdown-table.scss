@@ -1,0 +1,51 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  padding-bottom: var(--space-2);
+  text-align: left;
+}
+
+th[scope='row'] {
+  width: 100%;
+  padding: var(--space-1) 0;
+  font: var(--text-body);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+td {
+  padding: var(--space-1) 0 var(--space-1) var(--space-4);
+  text-align: right;
+  vertical-align: bottom;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.count {
+  font: var(--text-numeric);
+}
+
+.share {
+  color: var(--ink-muted);
+}
+
+.track {
+  display: block;
+  height: 8px;
+  margin-top: 2px;
+}
+
+// Vuông ở gốc, bo 4px ở đầu
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--brand);
+
+  &.unknown {
+    background: var(--line-strong);
+  }
+}
