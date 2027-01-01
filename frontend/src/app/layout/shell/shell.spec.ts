@@ -47,7 +47,7 @@ describe('Shell', () => {
     );
   }
 
-  it('HR thấy đủ 9 phân hệ nghiệp vụ theo đúng thứ tự mockup, không thấy Quản trị', () => {
+  it('HR thấy đủ 9 phân hệ nghiệp vụ theo đúng thứ tự mockup, rồi Quản trị (cấu hình luồng duyệt)', () => {
     expect(labels(render('HR'))).toEqual([
       'Tổng quan',
       'Nhân viên',
@@ -58,6 +58,7 @@ describe('Shell', () => {
       'Tính lương',
       'Tuyển dụng',
       'Báo cáo',
+      'Quản trị',
     ]);
   });
 

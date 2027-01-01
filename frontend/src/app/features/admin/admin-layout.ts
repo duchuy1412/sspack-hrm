@@ -36,6 +36,14 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
         ariaCurrentWhenActive="page"
         >{{ 'admin.tabs.audit' | transloco }}</a
       >
+      <a
+        *hrmHasPermission="'approval:configure'"
+        class="tab"
+        routerLink="approval-workflows"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >{{ 'approvalConfig.title' | transloco }}</a
+      >
     </nav>
     <router-outlet />
   `,
